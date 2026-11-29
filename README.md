@@ -76,3 +76,7 @@ CurseForge requires an API key. A default key is set in `src/config.ts`. To use 
 <https://console.curseforge.com> and add it as a repository secret named `CURSEFORGE_API_KEY`, or put
 `VITE_CURSEFORGE_API_KEY=...` in `.env.local` for local builds. The site is static, so whichever key you use is visible
 to visitors.
+
+## Credits
+
+Background photo: "Crystal clear turquoise water under a bright blue sky" by [Marc Snailum](https://unsplash.com/@snailumm) on [Unsplash](https://unsplash.com/photos/crystal-clear-turquoise-water-under-a-bright-blue-sky-4Mv0cHVZ4PA), used under the Unsplash License.
