@@ -28,5 +28,44 @@
     "submittedBy": "emerythemodder",
     "added": "2026-10-30T01:47:20.271Z",
     "issue": 1
+  },
+  {
+    "slug": "mist",
+    "title": "Mist",
+    "summary": "Cool shader with PT <3",
+    "type": "shaders",
+    "repo": "emerythemodder/Mist-Shader",
+    "loaders": [
+      "iris",
+      "optifine"
+    ],
+    "gameVersions": [
+      "26.3",
+      "26.2",
+      "26.1.2",
+      "26.1.1",
+      "26.1",
+      "1.21.11",
+      "1.21.10",
+      "1.21.9",
+      "1.21.8",
+      "1.21.7",
+      "1.21.6",
+      "1.21.5",
+      "1.21.4",
+      "1.21.3",
+      "1.21.2",
+      "1.21.1"
+    ],
+    "categories": [
+      "high",
+      "path-tracing",
+      "shadows"
+    ],
+    "icon": "https://cdn.modrinth.com/data/FRaUO87s/b46db4b462a48ec8052ab1fc2f2683a5db6bd45e.png",
+    "links": {},
+    "submittedBy": "emerythemodder",
+    "added": "2026-11-29T03:21:54.157Z",
+    "issue": 2
   }
 ]
