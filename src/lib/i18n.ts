@@ -1,6 +1,6 @@
 // Tiny i18n layer. English source strings are the keys; translations live in ./ru.
 // The language is fixed for the lifetime of the page: changing it saves the choice and reloads.
-import { RU, RU_PLURAL } from "./ru";
+import { RU, RU_PLURAL } from "./ru.ts";
 
 export type Lang = "en" | "ru";
 export type LangPref = "auto" | Lang;

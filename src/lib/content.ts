@@ -1,5 +1,5 @@
 import type { ContentType, Edition, SortKey } from "../api/types";
-import { tr } from "./i18n";
+import { tr } from "./i18n.ts";
 
 export interface ContentConfig {
   edition: Edition;
