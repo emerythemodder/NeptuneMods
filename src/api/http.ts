@@ -1,3 +1,4 @@
+import { tr } from "../lib/i18n";
 const cache = new Map<string, Promise<unknown>>();
 
 function host(url: string) {
@@ -13,7 +14,7 @@ export function getJson<T>(url: string, headers?: Record<string, string>): Promi
   const hit = cache.get(url);
   if (hit) return hit as Promise<T>;
   const req = fetch(url, { headers }).then(async (res) => {
-    if (!res.ok) throw new Error(`${host(url)} responded ${res.status}`);
+    if (!res.ok) throw new Error(tr("{a} responded {b}", { a: host(url), b: res.status }));
     return res.json() as Promise<T>;
   });
   cache.set(url, req);

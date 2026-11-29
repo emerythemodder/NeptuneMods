@@ -1,19 +1,20 @@
-const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
-const full = new Intl.NumberFormat("en");
-const dateFmt = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day: "numeric" });
+import { locale } from "./i18n";
+
+const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
+const full = new Intl.NumberFormat(locale);
+const dateFmt = new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric" });
+const rel = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
 
 export const formatCompact = (n: number) => compact.format(n);
 export const formatNumber = (n: number) => full.format(n);
 export const formatDate = (s: string) => (s ? dateFmt.format(new Date(s)) : "");
 
+/** "today", "yesterday", "5 days ago", "2 months ago" … in the page language. */
 export function timeAgo(s: string): string {
   if (!s) return "";
-  const days = Math.floor((Date.now() - new Date(s).getTime()) / 86_400_000);
-  if (days < 1) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 30) return `${days} days ago`;
+  const days = Math.max(0, Math.floor((Date.now() - new Date(s).getTime()) / 86_400_000));
+  if (days < 30) return rel.format(-days, "day");
   const months = Math.floor(days / 30);
-  if (months < 12) return months === 1 ? "1 month ago" : `${months} months ago`;
-  const years = Math.floor(days / 365);
-  return years === 1 ? "1 year ago" : `${years} years ago`;
+  if (months < 12) return rel.format(-months, "month");
+  return rel.format(-Math.floor(days / 365), "year");
 }

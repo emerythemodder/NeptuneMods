@@ -2,6 +2,7 @@ import { Bookmark, Check, Pin, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Project } from "../api/types";
 import { collectionsStore, newId, profileStore, sameProject, toSaved } from "../lib/store";
+import { tr } from "../lib/i18n";
 
 export const MAX_PINNED = 6;
 
@@ -19,10 +20,10 @@ export function PinButton({ project }: { project: Project }) {
       className={`btn ${pinned ? "text-accent" : ""}`}
       onClick={toggle}
       disabled={full}
-      title={full ? `You can pin up to ${MAX_PINNED} projects` : pinned ? "Unpin from your profile" : "Show on your profile"}
+      title={full ? tr("You can pin up to {a} projects", { a: MAX_PINNED }) : pinned ? tr("Unpin from your profile") : tr("Show on your profile")}
     >
       <Pin size={14} className={pinned ? "fill-current" : ""} />
-      {pinned ? "Pinned" : "Pin to profile"}
+      {pinned ? tr("Pinned") : tr("Pin to profile")}
     </button>
   );
 }
@@ -65,12 +66,12 @@ export function SaveMenu({ project }: { project: Project }) {
     <div className="relative" ref={ref}>
       <button className={`btn ${savedIn.length ? "text-accent" : ""}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         <Bookmark size={14} className={savedIn.length ? "fill-current" : ""} />
-        {savedIn.length ? "Saved" : "Save"}
+        {savedIn.length ? tr("Saved") : tr("Save")}
       </button>
       {open && (
         <div className="absolute right-0 top-full z-30 mt-2 w-64 panel p-2 shadow-xl shadow-black/20">
-          <p className="px-1.5 pb-1.5 text-[12px] font-medium text-muted">Save to collection</p>
-          {list.length === 0 && <p className="px-1.5 pb-2 text-[12px] text-faint">No collections yet.</p>}
+          <p className="px-1.5 pb-1.5 text-[12px] font-medium text-muted">{tr("Save to collection")}</p>
+          {list.length === 0 && <p className="px-1.5 pb-2 text-[12px] text-faint">{tr("No collections yet.")}</p>}
           <div className="max-h-56 overflow-y-auto">
             {list.map((c) => {
               const on = savedIn.includes(c);
@@ -90,8 +91,8 @@ export function SaveMenu({ project }: { project: Project }) {
             })}
           </div>
           <form onSubmit={create} className="mt-1.5 flex gap-1.5 border-t border-line pt-2">
-            <input className="input" placeholder="New collection" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
-            <button className="btn btn-icon shrink-0" aria-label="Create collection" disabled={!name.trim()}>
+            <input className="input" placeholder={tr("New collection")} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+            <button className="btn btn-icon shrink-0" aria-label={tr("Create collection")} disabled={!name.trim()}>
               <Plus size={14} />
             </button>
           </form>

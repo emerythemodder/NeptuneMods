@@ -4,6 +4,7 @@ import { getCurseForgeCategories } from "./curseforge";
 import { getJson } from "./http";
 import { getModrinthCategories } from "./modrinth";
 import type { Category, ContentType, Project, ProjectDetail, ProjectLink, ProjectVersion, SearchParams, SourceResult } from "./types";
+import { tr } from "../lib/i18n";
 
 // Neptune projects are listed in registry/projects.json in the site's repo. The build
 // turns that into ./registry.json with GitHub release data, so there are no API calls here.
@@ -110,19 +111,19 @@ export async function searchNeptune(p: SearchParams, limit: number): Promise<Sou
 
 async function find(slug: string): Promise<RegistryProject> {
   const r = (await loadRegistry()).find((x) => x.slug === slug);
-  if (!r) throw new Error("This project isn't on Neptune (or hasn't been approved yet).");
+  if (!r) throw new Error(tr("This project isn't on Neptune (or hasn't been approved yet)."));
   return r;
 }
 
-const LINK_LABELS = { website: "Website", discord: "Discord", wiki: "Wiki", donate: "Donate" } as const;
+const LINK_LABELS = { website: tr("Website"), discord: "Discord", wiki: tr("Wiki"), donate: tr("Donate") } as const;
 
 export async function getNeptuneProject(slug: string): Promise<ProjectDetail> {
   const r = await find(slug);
   const links: ProjectLink[] = [
     { label: "GitHub", url: repoUrl(r.repo) },
-    { label: "Releases", url: `${repoUrl(r.repo)}/releases` },
+    { label: tr("Releases"), url: `${repoUrl(r.repo)}/releases` },
   ];
-  if (r.issues) links.push({ label: "Issues", url: r.issues });
+  if (r.issues) links.push({ label: tr("Issues"), url: r.issues });
   for (const [k, label] of Object.entries(LINK_LABELS)) {
     const url = r.links?.[k as keyof typeof LINK_LABELS];
     if (url) links.push({ label, url });

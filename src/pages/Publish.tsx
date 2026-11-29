@@ -13,6 +13,7 @@ import { formatDate } from "../lib/format";
 import { useRoute } from "../lib/router";
 import { DEFAULT_DRAFT, draftStore, profileStore, type PublishDraft } from "../lib/store";
 import { useAsync } from "../lib/useAsync";
+import { tr } from "../lib/i18n";
 
 interface RepoCheck {
   state: "idle" | "checking" | "ok" | "error";
@@ -103,7 +104,7 @@ export function Publish() {
   const checkRepo = async () => {
     const repo = normaliseRepo(draft.repo);
     if (!/^[\w-]+\/[\w.-]+$/.test(repo)) {
-      setCheck({ state: "error", message: "Enter the repo as owner/name, or paste its GitHub URL." });
+      setCheck({ state: "error", message: tr("Enter the repo as owner/name, or paste its GitHub URL.") });
       return;
     }
     setCheck({ state: "checking" });
@@ -112,9 +113,9 @@ export function Publish() {
         fetch(`https://api.github.com/repos/${repo}`),
         fetch(`https://api.github.com/repos/${repo}/releases?per_page=5`),
       ]);
-      if (r.status === 404) return setCheck({ state: "error", message: "That repository doesn't exist or isn't public." });
-      if (r.status === 403) return setCheck({ state: "error", message: "GitHub's rate limit was hit. Wait a few minutes and try again." });
-      if (!r.ok) return setCheck({ state: "error", message: `GitHub responded ${r.status}.` });
+      if (r.status === 404) return setCheck({ state: "error", message: tr("That repository doesn't exist or isn't public.") });
+      if (r.status === 403) return setCheck({ state: "error", message: tr("GitHub's rate limit was hit. Wait a few minutes and try again.") });
+      if (!r.ok) return setCheck({ state: "error", message: tr("GitHub responded {a}.", { a: r.status }) });
       const info = await r.json();
       const releases: { name: string; tag_name: string; published_at: string; draft: boolean; assets: { name: string }[] }[] = rel.ok ? await rel.json() : [];
       const published = releases.filter((x) => !x.draft);
@@ -137,7 +138,7 @@ export function Publish() {
         },
       });
     } catch {
-      setCheck({ state: "error", message: "Couldn't reach GitHub. Check your connection." });
+      setCheck({ state: "error", message: tr("Couldn't reach GitHub. Check your connection.") });
     }
   };
 
@@ -145,8 +146,8 @@ export function Publish() {
     source: "neptune",
     id: entry.slug || "preview",
     slug: entry.slug,
-    title: entry.title || "Your project",
-    summary: entry.summary || "A short summary of what your project does.",
+    title: entry.title || tr("Your project"),
+    summary: entry.summary || tr("A short summary of what your project does."),
     icon: entry.icon || (check.owner ? `https://github.com/${check.owner}.png?size=128` : null),
     author: check.owner || profile.githubUsername || "you",
     downloads: 0,
@@ -188,19 +189,19 @@ export function Publish() {
   return (
     <div>
       <PageHeader
-        title="Publish on Neptune"
-        subtitle="Host your files as GitHub Releases, then list them here. New releases show up automatically."
+        title={tr("Publish on Neptune")}
+        subtitle={tr("Host your files as GitHub Releases, then list them here. New releases show up automatically.")}
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-5">
-          <Section id="repo" title="1. GitHub repository" hint="Neptune lists the releases in a public GitHub repo. Attach your file to each release: a .jar for Java mods, or a .mcaddon, .mcpack or .mcworld for Bedrock.">
+          <Section id="repo" title={tr("1. GitHub repository")} hint={tr("Neptune lists the releases in a public GitHub repo. Attach your file to each release: a .jar for Java mods, or a .mcaddon, .mcpack or .mcworld for Bedrock.")}>
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <GitBranch size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-faint" />
                 <input
                   className="input pl-8"
-                  placeholder="owner/repo or https://github.com/owner/repo"
+                  placeholder={"owner/repo or https://github.com/owner/repo"}
                   value={draft.repo}
                   onChange={(e) => {
                     set({ repo: e.target.value });
@@ -210,37 +211,36 @@ export function Publish() {
                 />
               </div>
               <button type="button" className="btn" onClick={checkRepo} disabled={!draft.repo || check.state === "checking"}>
-                {check.state === "checking" ? "Checking…" : "Check"}
+                {check.state === "checking" ? tr("Checking…") : tr("Check")}
               </button>
             </div>
             {check.state === "error" && <Notice tone="error">{check.message}</Notice>}
             {check.state === "ok" && (
               <div className="rounded-md border border-line bg-surface-2 px-3 py-2 text-[13px]">
                 <div className="flex items-center gap-1.5 text-fg">
-                  <Check size={14} className="text-emerald-500" /> Found {draft.repo}
+                  <Check size={14} className="text-emerald-500" /> {" "}{tr("Found")}{" "}{draft.repo}
                 </div>
                 {check.releases ? (
                   <p className="mt-1 text-muted">
                     {check.releases}
-                    {check.releases === 5 ? "+" : ""} release{check.releases === 1 ? "" : "s"}. Latest: {check.latest?.name} ({formatDate(check.latest!.date)})
-                    {check.latest?.file ? ` with ${check.latest.file}` : `, but it has no ${cfg.files.join(" or ")} file attached`}.
+                    {check.releases === 5 ? "+" : ""} {" "}{tr("release")}{check.releases === 1 ? "" : "s"}{tr(". Latest:")}{" "}{check.latest?.name} ({formatDate(check.latest!.date)})
+                    {check.latest?.file ? tr(" with {a}", { a: check.latest.file }) : tr(", but it has no {a} file attached", { a: cfg.files.join(" or ") })}.
                   </p>
                 ) : (
                   <p className="mt-1 flex items-start gap-1.5 text-amber-500">
                     <CircleAlert size={14} className="mt-0.5 shrink-0" />
-                    No releases yet. You can still submit, but people won't have anything to download until you publish a release with your file attached.
-                  </p>
+                    {tr("No releases yet. You can still submit, but people won't have anything to download until you publish a release with your file attached.")}</p>
                 )}
                 {profile.githubUsername && check.owner && check.owner.toLowerCase() !== profile.githubUsername.toLowerCase() && (
-                  <p className="mt-1 text-faint">Submissions are checked against the GitHub account you submit from, so use the account that owns this repo.</p>
+                  <p className="mt-1 text-faint">{tr("Submissions are checked against the GitHub account you submit from, so use the account that owns this repo.")}</p>
                 )}
               </div>
             )}
           </Section>
 
-          <Section id="details" title="2. Details">
+          <Section id="details" title={tr("2. Details")}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Name">
+              <Field label={tr("Name")}>
                 <input
                   className="input"
                   value={draft.title}
@@ -248,7 +248,7 @@ export function Publish() {
                   onChange={(e) => set({ title: e.target.value, slug: draft.slugEdited ? draft.slug : slugify(e.target.value) })}
                 />
               </Field>
-              <Field label="URL name" hint={entry.slug ? `${location.host}${location.pathname}#/project/neptune/${entry.slug}` : "Lowercase letters, numbers and dashes."}>
+              <Field label={tr("URL name")} hint={entry.slug ? `${location.host}${location.pathname}#/project/neptune/${entry.slug}` : tr("Lowercase letters, numbers and dashes.")}>
                 <input
                   className="input font-mono text-[12px]"
                   value={draft.slug}
@@ -257,19 +257,19 @@ export function Publish() {
                 />
               </Field>
             </div>
-            <Field label="Summary" hint={`${draft.summary.length}/200. Shown in search results.`}>
+            <Field label={tr("Summary")} hint={`${draft.summary.length}/200. Shown in search results.`}>
               <textarea className="input" rows={2} maxLength={200} value={draft.summary} onChange={(e) => set({ summary: e.target.value })} />
             </Field>
             <div>
-              <span className="label">Edition</span>
+              <span className="label">{tr("Edition")}</span>
               <Segmented<Edition>
                 value={cfg.edition}
-                options={EDITIONS.map((e) => [e.value, `${e.label} Edition`])}
+                options={EDITIONS.map((e) => [e.value, tr("{a} Edition", { a: e.label })])}
                 // Versions, loaders and categories differ between editions, so start those over.
                 onChange={(ed) => ed !== cfg.edition && set({ type: typesFor(ed)[0], loaders: [], categories: [], gameVersions: [] })}
               />
             </div>
-            <Field label="Type" hint={`Players download a ${cfg.files.join(" or ")} file.`}>
+            <Field label={tr("Type")} hint={tr("Players download a {a} file.", { a: cfg.files.join(" or ") })}>
               <Select
                 value={draft.type}
                 onChange={(e) => set({ type: e.target.value as ContentType, loaders: [], categories: [] })}
@@ -282,13 +282,13 @@ export function Publish() {
                 ))}
               </Select>
             </Field>
-            <p className="text-[12px] text-faint">The long description comes from your repo's README.</p>
+            <p className="text-[12px] text-faint">{tr("The long description comes from your repo's README.")}</p>
           </Section>
 
-          <Section id="compat" title="3. Compatibility">
+          <Section id="compat" title={tr("3. Compatibility")}>
             {cfg.loaders.length > 0 && (
               <div>
-                <span className="label">{draft.type === "plugins" ? "Platforms" : "Loaders"}</span>
+                <span className="label">{draft.type === "plugins" ? tr("Platforms") : tr("Loaders")}</span>
                 <div className="flex flex-wrap gap-1.5">
                   {cfg.loaders.map((l) => (
                     <Chip key={l} on={draft.loaders.includes(l)} onClick={() => set((d) => ({ loaders: toggle(d.loaders, l) }))}>
@@ -301,11 +301,11 @@ export function Publish() {
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-3">
                 <span className="label mb-0">
-                  Game versions {draft.gameVersions.length > 0 && <span className="text-faint">· {draft.gameVersions.length} selected</span>}
+                  {tr("Game versions")}{" "}{draft.gameVersions.length > 0 && <span className="text-faint">· {draft.gameVersions.length} {" "}{tr("selected")}</span>}
                 </span>
                 <input
                   className="input h-7 w-32 text-[12px]"
-                  placeholder="Filter, e.g. 1.20"
+                  placeholder={tr("Filter, e.g. 1.20")}
                   value={versionFilter}
                   onChange={(e) => setVersionFilter(e.target.value)}
                 />
@@ -318,14 +318,14 @@ export function Publish() {
                 ))}
                 {!showAllVersions && !versionFilter && filtered.length > 24 && (
                   <button type="button" className="btn btn-ghost h-7" onClick={() => setShowAllVersions(true)}>
-                    Show all {filtered.length}
+                    {tr("Show all")}{" "}{filtered.length}
                   </button>
                 )}
               </div>
             </div>
             <div>
               <span className="label">
-                Categories <span className="text-faint">· up to 3</span>
+                {tr("Categories")}{" "}<span className="text-faint">{tr("· up to 3")}</span>
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {(categories.data ?? []).map((c) => (
@@ -342,8 +342,8 @@ export function Publish() {
             </div>
           </Section>
 
-          <Section id="links" title="4. Icon and links" hint="All optional. Without an icon, your GitHub avatar is used.">
-            <Field label="Icon URL">
+          <Section id="links" title={tr("4. Icon and links")} hint={tr("All optional. Without an icon, your GitHub avatar is used.")}>
+            <Field label={tr("Icon URL")}>
               <input className="input" placeholder="https://…/icon.png" value={draft.icon} onChange={(e) => set({ icon: e.target.value.trim() })} />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -367,7 +367,7 @@ export function Publish() {
         <aside>
           <div className="space-y-4 lg:sticky lg:top-32">
             <div>
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">Preview</p>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">{tr("Preview")}</p>
               <div className="panel pointer-events-none overflow-hidden">
                 <ProjectRow p={preview} />
               </div>
@@ -385,15 +385,13 @@ export function Publish() {
 
             {submitted === "opened" ? (
               <div className="panel space-y-2 p-4 text-[13px]">
-                <p className="font-medium">Almost done</p>
+                <p className="font-medium">{tr("Almost done")}</p>
                 <p className="text-muted">
-                  GitHub opened in a new tab with your submission filled in. Sign in if needed and press <b>Submit new issue</b>. You'll get a
-                  comment there when it's checked and approved.
-                </p>
+                  {tr("GitHub opened in a new tab with your submission filled in. Sign in if needed and press")}{" "}<b>{tr("Submit new issue")}</b>{tr(". You'll get a comment there when it's checked and approved.")}</p>
                 <div className="flex gap-2 pt-1">
                   {issueUrl && (
                     <a href={issueUrl} target="_blank" rel="noreferrer" className="btn">
-                      Open again <ExternalLink size={12} />
+                      {tr("Open again")}{" "}<ExternalLink size={12} />
                     </a>
                   )}
                   <button
@@ -405,26 +403,23 @@ export function Publish() {
                       setCheck({ state: "idle" });
                     }}
                   >
-                    Start another
-                  </button>
+                    {tr("Start another")}</button>
                 </div>
               </div>
             ) : (
               <div className="panel space-y-3 p-4">
                 <p className="text-[13px] text-muted">
-                  Submitting opens a pre-filled issue on GitHub. Once a maintainer approves it, your project goes live here within minutes.
-                </p>
+                  {tr("Submitting opens a pre-filled issue on GitHub. Once a maintainer approves it, your project goes live here within minutes.")}</p>
                 {issueUrl ? (
                   <button className="btn btn-primary w-full" onClick={submit}>
-                    <Send size={14} /> Submit on GitHub
-                  </button>
+                    <Send size={14} /> {" "}{tr("Submit on GitHub")}</button>
                 ) : (
-                  <Notice>This copy of Neptune doesn't know its GitHub repo, so copy the submission and open an issue on the site's repo yourself.</Notice>
+                  <Notice>{tr("This copy of Neptune doesn't know its GitHub repo, so copy the submission and open an issue on the site's repo yourself.")}</Notice>
                 )}
                 <button className="btn w-full" onClick={copy}>
-                  <Copy size={14} /> {submitted === "copied" ? "Copied" : "Copy submission text"}
+                  <Copy size={14} /> {submitted === "copied" ? tr("Copied") : tr("Copy submission text")}
                 </button>
-                <p className="text-[11px] text-faint">Your draft is saved in this browser until you submit.</p>
+                <p className="text-[11px] text-faint">{tr("Your draft is saved in this browser until you submit.")}</p>
               </div>
             )}
           </div>

@@ -2,6 +2,7 @@ import { createClient, type User } from "@supabase/supabase-js";
 import { useSyncExternalStore } from "react";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "../config";
 import { navigate } from "./router";
+import { tr } from "./i18n";
 
 // PKCE puts the sign-in result in the query string (?code=…), which keeps it out of
 // the way of the hash router.
@@ -96,15 +97,15 @@ export function initAuth() {
 }
 
 function need() {
-  if (!supabase) throw new Error("Accounts aren't set up on this site yet.");
+  if (!supabase) throw new Error(tr("Accounts aren't set up on this site yet."));
   return supabase;
 }
 
 /** Supabase error messages are fine for people, except a few worth rewording. */
 function friendly(message: string): string {
-  if (/invalid login credentials/i.test(message)) return "That email and password don't match an account.";
-  if (/email not confirmed/i.test(message)) return "Confirm your email first. Check your inbox for the link we sent.";
-  if (/rate limit/i.test(message)) return "Too many attempts. Wait a few minutes and try again.";
+  if (/invalid login credentials/i.test(message)) return tr("That email and password don't match an account.");
+  if (/email not confirmed/i.test(message)) return tr("Confirm your email first. Check your inbox for the link we sent.");
+  if (/rate limit/i.test(message)) return tr("Too many attempts. Wait a few minutes and try again.");
   return message;
 }
 
@@ -156,6 +157,6 @@ export async function deleteAccount() {
 
 export function signInMethods(user: User | null): string[] {
   const providers = (user?.app_metadata?.providers as string[] | undefined) ?? [];
-  const names: Record<string, string> = { email: "Email", google: "Google", azure: "Microsoft", discord: "Discord" };
+  const names: Record<string, string> = { email: tr("Email"), google: "Google", azure: "Microsoft", discord: "Discord" };
   return providers.map((p) => names[p] ?? p);
 }

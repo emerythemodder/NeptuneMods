@@ -9,6 +9,7 @@ import { formatCompact, formatDate, formatNumber, timeAgo } from "../lib/format"
 import { Link, navigate, useRoute, useScrollTopOn } from "../lib/router";
 import { useAsync } from "../lib/useAsync";
 import { releasesDesc } from "../lib/versions";
+import { tr } from "../lib/i18n";
 
 const TABS = ["overview", "versions", "gallery"] as const;
 type Tab = (typeof TABS)[number];
@@ -20,17 +21,16 @@ export function ProjectPage({ source, id }: { source: Source; id: string }) {
   const project = useAsync(() => getProject(source, id), [source, id]);
   const title = project.data?.title;
   useEffect(() => {
-    if (title) document.title = `${title} · Neptune`;
+    if (title) document.title = tr("{a} · Neptune", { a: title });
   }, [title]);
 
   if (project.loading) return <ProjectSkeleton />;
   if (project.error || !project.data) {
     return (
-      <Empty title="Couldn't load this project">
+      <Empty title={tr("Couldn't load this project")}>
         {project.error} <br />
         <Link to="/" className="text-accent underline">
-          Back to home
-        </Link>
+          {tr("Back to home")}</Link>
       </Empty>
     );
   }
@@ -41,8 +41,7 @@ export function ProjectPage({ source, id }: { source: Source; id: string }) {
   return (
     <div>
       <button onClick={() => (history.length > 1 ? history.back() : navigate("/"))} className="btn btn-ghost -ml-2 mb-4">
-        <ArrowLeft size={14} /> Back
-      </button>
+        <ArrowLeft size={14} /> {" "}{tr("Back")}</button>
 
       <header className="flex flex-col gap-5 sm:flex-row">
         <ProjectIcon src={p.icon} alt="" size={88} />
@@ -52,21 +51,21 @@ export function ProjectPage({ source, id }: { source: Source; id: string }) {
             <SourceTag source={p.source} />
           </div>
           <p className="mt-1 text-[13px] text-muted">
-            by <span className="text-fg">{p.author}</span> · {CONTENT[p.type].singular}
+            {tr("by")}{" "}<span className="text-fg">{p.author}</span> · {CONTENT[p.type].singular}
           </p>
           <p className="mt-3 max-w-2xl text-muted">{p.summary}</p>
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
-            <HeaderStat label="Downloads" value={formatCompact(p.downloads)} title={formatNumber(p.downloads)} />
+            <HeaderStat label={tr("Downloads")} value={formatCompact(p.downloads)} title={formatNumber(p.downloads)} />
             {p.follows != null && (
-              <HeaderStat label={p.source === "neptune" ? "GitHub stars" : "Followers"} value={formatCompact(p.follows)} title={formatNumber(p.follows)} />
+              <HeaderStat label={p.source === "neptune" ? tr("GitHub stars") : tr("Followers")} value={formatCompact(p.follows)} title={formatNumber(p.follows)} />
             )}
-            <HeaderStat label="Updated" value={timeAgo(p.updated)} title={formatDate(p.updated)} />
-            <HeaderStat label="Created" value={formatDate(p.created)} />
+            <HeaderStat label={tr("Updated")} value={timeAgo(p.updated)} title={formatDate(p.updated)} />
+            <HeaderStat label={tr("Created")} value={formatDate(p.created)} />
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-start gap-2 sm:flex-col sm:items-stretch">
           <a href={p.url} target="_blank" rel="noreferrer" className="btn btn-primary">
-            Open on {p.source === "neptune" ? "GitHub" : SOURCE_LABELS[p.source]} <ExternalLink size={13} />
+            {tr("Open on")}{" "}{p.source === "neptune" ? tr("GitHub") : SOURCE_LABELS[p.source]} <ExternalLink size={13} />
           </a>
           <div className="flex gap-2">
             <SaveMenu project={p} />
@@ -106,7 +105,7 @@ export function ProjectPage({ source, id }: { source: Source; id: string }) {
 
         <aside className="space-y-6 text-[13px]">
           {(p.loaders.length > 0 || versions.length > 0) && (
-            <Side title="Compatibility">
+            <Side title={tr("Compatibility")}>
               {p.loaders.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {p.loaders.map((l) => (
@@ -119,13 +118,13 @@ export function ProjectPage({ source, id }: { source: Source; id: string }) {
               {versions.length > 0 && (
                 <p className="text-muted">
                   {versions.length === 1 ? versions[0] : `${versions[versions.length - 1]} – ${versions[0]}`}
-                  <span className="text-faint"> · {versions.length} release{versions.length === 1 ? "" : "s"}</span>
+                  <span className="text-faint"> · {versions.length} {" "}{tr("release")}{versions.length === 1 ? "" : "s"}</span>
                 </p>
               )}
             </Side>
           )}
           {p.categories.length > 0 && (
-            <Side title="Categories">
+            <Side title={tr("Categories")}>
               <div className="flex flex-wrap gap-1">
                 {p.categories.map((c) => (
                   <span key={c} className="chip">
@@ -135,7 +134,7 @@ export function ProjectPage({ source, id }: { source: Source; id: string }) {
               </div>
             </Side>
           )}
-          <Side title="Links">
+          <Side title={tr("Links")}>
             <ul className="space-y-1.5">
               {p.links.map((l) => (
                 <li key={l.url}>
@@ -147,7 +146,7 @@ export function ProjectPage({ source, id }: { source: Source; id: string }) {
             </ul>
           </Side>
           {p.license && (
-            <Side title="License">
+            <Side title={tr("License")}>
               <p className="text-muted">{p.license}</p>
             </Side>
           )}
@@ -185,15 +184,15 @@ function Versions({ project }: { project: ProjectDetail }) {
   const shown = all.filter((v) => (!gv || v.gameVersions.includes(gv)) && (!loader || v.loaders.includes(loader)));
 
   if (versions.loading) return <div className="space-y-2">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-14" />)}</div>;
-  if (versions.error) return <Notice tone="error">Couldn't load versions: {versions.error}</Notice>;
-  if (!all.length) return <Empty title="No files published" />;
+  if (versions.error) return <Notice tone="error">{tr("Couldn't load versions:")}{" "}{versions.error}</Notice>;
+  if (!all.length) return <Empty title={tr("No files published")} />;
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         {gvOptions.length > 0 && (
           <Select value={gv} onChange={(e) => setGv(e.target.value)} className="w-40">
-            <option value="">All game versions</option>
+            <option value="">{tr("All game versions")}</option>
             {gvOptions.map((v) => (
               <option key={v}>{v}</option>
             ))}
@@ -201,7 +200,7 @@ function Versions({ project }: { project: ProjectDetail }) {
         )}
         {loaderOptions.length > 1 && (
           <Select value={loader} onChange={(e) => setLoader(e.target.value)} className="w-36">
-            <option value="">All loaders</option>
+            <option value="">{tr("All loaders")}</option>
             {loaderOptions.map((l) => (
               <option key={l} value={l}>
                 {loaderLabel(l)}
@@ -210,12 +209,12 @@ function Versions({ project }: { project: ProjectDetail }) {
           </Select>
         )}
         <span className="num text-[12px] text-faint">
-          {shown.length} of {all.length}
-          {project.source === "curseforge" && all.length >= 50 ? " most recent" : ""}
+          {shown.length} {" "}{tr("of")}{" "}{all.length}
+          {project.source === "curseforge" && all.length >= 50 ? tr(" most recent") : ""}
         </span>
       </div>
       {shown.length === 0 ? (
-        <Empty title="No files for that combination" />
+        <Empty title={tr("No files for that combination")} />
       ) : (
         <div className="panel divide-y divide-line">
           {shown.map((v) => (
@@ -246,22 +245,21 @@ function VersionRow({ v, source }: { v: ProjectVersion; source: Source }) {
           {v.loaders.length > 0 && <span>{v.loaders.map(loaderLabel).join(", ")}</span>}
           {gvs.length > 0 && <span>{gvs.length > 4 ? `${gvs.slice(0, 4).join(", ")} +${gvs.length - 4}` : gvs.join(", ")}</span>}
           <span title={formatDate(v.date)}>{timeAgo(v.date)}</span>
-          <span className="num">{formatCompact(v.downloads)} downloads</span>
+          <span className="num">{formatCompact(v.downloads)} {" "}{tr("downloads")}</span>
         </div>
       </div>
       {v.downloadUrl ? (
         <a href={v.downloadUrl} className="btn" title={v.fileName}>
-          <Download size={14} /> Download
-        </a>
+          <Download size={14} /> {" "}{tr("Download")}</a>
       ) : (
         <a
           href={v.pageUrl}
           target="_blank"
           rel="noreferrer"
           className="btn"
-          title={source === "curseforge" ? "The author only allows downloads from CurseForge" : "This release has no attached file"}
+          title={source === "curseforge" ? tr("The author only allows downloads from CurseForge") : tr("This release has no attached file")}
         >
-          {source === "curseforge" ? "Get on CurseForge" : "View release"} <ExternalLink size={12} />
+          {source === "curseforge" ? tr("Get on CurseForge") : tr("View release")} <ExternalLink size={12} />
         </a>
       )}
     </div>
@@ -282,7 +280,7 @@ function Gallery({ project }: { project: ProjectDetail }) {
   }, [open, project.gallery.length]);
 
   if (!project.gallery.length) {
-    return <Empty title="No screenshots" icon={<ImageOff size={26} strokeWidth={1.5} />}>This project hasn't uploaded any images.</Empty>;
+    return <Empty title={tr("No screenshots")} icon={<ImageOff size={26} strokeWidth={1.5} />}>{tr("This project hasn't uploaded any images.")}</Empty>;
   }
   const img = open != null ? project.gallery[open] : null;
   return (
@@ -304,7 +302,7 @@ function Gallery({ project }: { project: ProjectDetail }) {
       </div>
       {img && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4" onClick={() => setOpen(null)}>
-          <button className="absolute right-4 top-4 text-white/80 hover:text-white" aria-label="Close">
+          <button className="absolute right-4 top-4 text-white/80 hover:text-white" aria-label={tr("Close")}>
             <X size={22} />
           </button>
           <figure className="max-w-5xl" onClick={(e) => e.stopPropagation()}>

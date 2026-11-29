@@ -12,6 +12,7 @@ import { formatNumber } from "../lib/format";
 import { Link, navigate, useRoute, useScrollTopOn } from "../lib/router";
 import { settingsStore } from "../lib/store";
 import { useAsync } from "../lib/useAsync";
+import { tr } from "../lib/i18n";
 
 function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -38,7 +39,7 @@ export function Browse({ type }: { type: ContentType }) {
   const wanted = (query.get("src") as SourceFilter | null) ?? settings.defaultSource;
   const source: SourceFilter = wanted !== "all" && available.includes(wanted) ? wanted : "all";
   const sourceOptions: { value: SourceFilter; label: string }[] = [
-    { value: "all", label: "All" },
+    { value: "all", label: tr("All") },
     ...available.map((s) => ({ value: s, label: SOURCE_LABELS[s] })),
   ];
   const params: SearchParams = {
@@ -91,7 +92,7 @@ export function Browse({ type }: { type: ContentType }) {
     .filter(Boolean);
   const resultTotal = perSource.reduce((n, [, r]) => n + (r?.total ?? 0), 0);
   const notes = perSource.flatMap(([s, r]): { tone: "info" | "error"; text: string }[] => {
-    if (r?.error) return [{ tone: "error", text: `${SOURCE_LABELS[s]} couldn't be reached (${r.error}).` }];
+    if (r?.error) return [{ tone: "error", text: tr("{a} couldn't be reached ({b}).", { a: SOURCE_LABELS[s], b: r.error }) }];
     if (r?.skipped && !(source === "all" && r.skipped.includes("doesn't host"))) return [{ tone: "info", text: r.skipped }];
     return [];
   });
@@ -99,7 +100,7 @@ export function Browse({ type }: { type: ContentType }) {
   const filters = (
     <div className="space-y-6">
       {sourceOptions.length > 2 && (
-        <FilterGroup title="Source">
+        <FilterGroup title={tr("Source")}>
           <div className={`grid ${sourceOptions.length === 4 ? "grid-cols-2" : "grid-cols-3"} gap-0.5 rounded-md border border-line bg-surface p-0.5`}>
             {sourceOptions.map((s) => (
               <button
@@ -116,7 +117,7 @@ export function Browse({ type }: { type: ContentType }) {
         </FilterGroup>
       )}
 
-      <FilterGroup title="Sort by">
+      <FilterGroup title={tr("Sort by")}>
         <Select value={params.sort} onChange={(e) => set({ s: e.target.value })}>
           {SORTS.map((s) => (
             <option key={s.value} value={s.value}>
@@ -126,9 +127,9 @@ export function Browse({ type }: { type: ContentType }) {
         </Select>
       </FilterGroup>
 
-      <FilterGroup title="Game version">
+      <FilterGroup title={tr("Game version")}>
         <Select value={params.gameVersion} onChange={(e) => set({ v: e.target.value || undefined })}>
-          <option value="">Any version</option>
+          <option value="">{tr("Any version")}</option>
           {(versions.data ?? []).map((v) => (
             <option key={v} value={v}>
               {v}
@@ -138,7 +139,7 @@ export function Browse({ type }: { type: ContentType }) {
       </FilterGroup>
 
       {cfg.loaders.length > 0 && (
-        <FilterGroup title={type === "plugins" ? "Platform" : type === "shaders" ? "Shader loader" : "Loader"}>
+        <FilterGroup title={type === "plugins" ? tr("Platform") : type === "shaders" ? tr("Shader loader") : tr("Loader")}>
           <div className="flex flex-wrap gap-1.5">
             {["", ...cfg.loaders].map((l) => (
               <button
@@ -148,19 +149,19 @@ export function Browse({ type }: { type: ContentType }) {
                   params.loader === l ? "border-accent bg-accent-soft text-fg" : "border-line bg-surface text-muted hover:text-fg"
                 }`}
               >
-                {l ? loaderLabel(l) : "Any"}
+                {l ? loaderLabel(l) : tr("Any")}
               </button>
             ))}
           </div>
         </FilterGroup>
       )}
 
-      <FilterGroup title="Category">
+      <FilterGroup title={tr("Category")}>
         {source === "all" ? (
-          <p className="text-[12px] text-faint">Each site uses its own categories. Pick one source to filter by category.</p>
+          <p className="text-[12px] text-faint">{tr("Each site uses its own categories. Pick one source to filter by category.")}</p>
         ) : (
           <Select value={params.category} onChange={(e) => set({ c: e.target.value || undefined })} disabled={categories.loading}>
-            <option value="">All categories</option>
+            <option value="">{tr("All categories")}</option>
             {(categories.data ?? []).map((c) => (
               <option key={c.id} value={c.id}>
                 {labelize(c.name)}
@@ -172,8 +173,7 @@ export function Browse({ type }: { type: ContentType }) {
 
       {active && (
         <button className="btn w-full" onClick={() => set({ v: undefined, l: undefined, c: undefined })}>
-          Clear filters
-        </button>
+          {tr("Clear filters")}</button>
       )}
     </div>
   );
@@ -184,16 +184,16 @@ export function Browse({ type }: { type: ContentType }) {
         <div>
           <h1 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight">
             {cfg.label}
-            {cfg.edition === "bedrock" && <span className="chip h-6 px-2 text-[12px] font-medium text-fg">Bedrock Edition</span>}
+            {cfg.edition === "bedrock" && <span className="chip h-6 px-2 text-[12px] font-medium text-fg">{tr("Bedrock Edition")}</span>}
           </h1>
           <p className="num mt-1 text-[13px] text-muted min-h-5">
-            {results.loading ? "Searching…" : counts.length ? `${counts.join(" · ")} ${resultTotal === 1 ? "result" : "results"}` : ""}
-            {params.query && !results.loading && <> for “{params.query}”</>}
+            {results.loading ? tr("Searching…") : counts.length ? `${counts.join(" · ")} ${resultTotal === 1 ? "result" : "results"}` : ""}
+            {params.query && !results.loading && <> {" "}{tr("for “")}{params.query}”</>}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button className="btn lg:hidden" onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters}>
-            <SlidersHorizontal size={14} /> Filters{active ? " •" : ""}
+            <SlidersHorizontal size={14} /> {" "}{tr("Filters")}{active ? " •" : ""}
           </button>
           <div className="flex rounded-md border border-line bg-surface p-0.5">
             {(["list", "grid"] as const).map((l) => (
@@ -201,7 +201,7 @@ export function Browse({ type }: { type: ContentType }) {
                 key={l}
                 onClick={() => settingsStore.set((s) => ({ ...s, layout: l }))}
                 className={`rounded p-1.5 ${settings.layout === l ? "bg-surface-2 text-fg" : "text-faint hover:text-fg"}`}
-                aria-label={`${l} view`}
+                aria-label={tr("{a} view", { a: l })}
                 aria-pressed={settings.layout === l}
               >
                 {l === "list" ? <List size={15} /> : <LayoutGrid size={15} />}
@@ -225,19 +225,17 @@ export function Browse({ type }: { type: ContentType }) {
           {results.loading && !data ? (
             <ResultsSkeleton />
           ) : results.error ? (
-            <Empty title="Search failed">{results.error}</Empty>
+            <Empty title={tr("Search failed")}>{results.error}</Empty>
           ) : !data?.hits.length && source === "neptune" && !active && !params.query ? (
-            <Empty title={`No ${cfg.label.toLowerCase()} on Neptune yet`} icon={<SearchX size={28} strokeWidth={1.5} />}>
-              Made one?{" "}
+            <Empty title={tr("No {a} on Neptune yet", { a: cfg.label.toLowerCase() })} icon={<SearchX size={28} strokeWidth={1.5} />}>
+              {tr("Made one?")}{" "}
               <Link to="/publish" query={{ type }} className="text-accent underline underline-offset-2">
-                Publish it on Neptune
-              </Link>
+                {tr("Publish it on Neptune")}</Link>
               .
             </Empty>
           ) : !data?.hits.length ? (
-            <Empty title="Nothing matches these filters" icon={<SearchX size={28} strokeWidth={1.5} />}>
-              Try another game version or loader, or clear the filters.
-            </Empty>
+            <Empty title={tr("Nothing matches these filters")} icon={<SearchX size={28} strokeWidth={1.5} />}>
+              {tr("Try another game version or loader, or clear the filters.")}</Empty>
           ) : (
             <div className={results.loading ? "opacity-60 transition-opacity" : ""}>
               <ProjectResults projects={data.hits} layout={settings.layout} />
@@ -247,14 +245,12 @@ export function Browse({ type }: { type: ContentType }) {
           {data && data.pages > 1 && (
             <div className="flex items-center justify-center gap-3 pt-4">
               <button className="btn" disabled={params.page <= 1} onClick={() => set({ page: params.page - 1 })}>
-                Previous
-              </button>
+                {tr("Previous")}</button>
               <span className="num text-[13px] text-muted">
-                Page {formatNumber(params.page)} of {formatNumber(data.pages)}
+                {tr("Page")}{" "}{formatNumber(params.page)} {" "}{tr("of")}{" "}{formatNumber(data.pages)}
               </span>
               <button className="btn" disabled={params.page >= data.pages} onClick={() => set({ page: params.page + 1 })}>
-                Next
-              </button>
+                {tr("Next")}</button>
             </div>
           )}
         </section>

@@ -8,12 +8,13 @@ import { Link, navigate, useRoute } from "../lib/router";
 import { profileStore } from "../lib/store";
 import { useAsync } from "../lib/useAsync";
 import { loadCreator } from "./Profile";
+import { tr } from "../lib/i18n";
 
 function Report({ username }: { username: string }) {
   const profile = profileStore.use();
   const res = useAsync(() => loadCreator(username), [username]);
   if (res.loading) return <Skeleton className="h-72" />;
-  if (res.error || !res.data) return <Notice tone="error">Couldn't find Modrinth user “{username}”.</Notice>;
+  if (res.error || !res.data) return <Notice tone="error">{tr("Couldn't find Modrinth user “")}{username}”.</Notice>;
   const { user, projects, downloads, followers } = res.data;
   const top = projects[0]?.downloads || 1;
   const linked = profile.modrinthUsername.toLowerCase() === user.username.toLowerCase();
@@ -30,22 +31,21 @@ function Report({ username }: { username: string }) {
           <a href={`https://modrinth.com/user/${user.username}`} target="_blank" rel="noreferrer" className="text-[17px] font-semibold hover:text-accent">
             {user.username}
           </a>
-          <p className="text-[12px] text-muted">Joined Modrinth {formatDate(user.created)}</p>
+          <p className="text-[12px] text-muted">{tr("Joined Modrinth")}{" "}{formatDate(user.created)}</p>
           {user.bio && <p className="mt-1 text-[13px] text-muted line-clamp-2">{user.bio}</p>}
         </div>
         {!linked && (
           <button className="btn" onClick={() => profileStore.set((p) => ({ ...p, modrinthUsername: user.username }))}>
-            Link to my profile
-          </button>
+            {tr("Link to my profile")}</button>
         )}
       </div>
 
       <div className="grid grid-cols-3 gap-3">
         {(
           [
-            ["Projects", projects.length, formatNumber(projects.length)],
-            ["Total downloads", downloads, formatCompact(downloads)],
-            ["Total followers", followers, formatCompact(followers)],
+            [tr("Projects"), projects.length, formatNumber(projects.length)],
+            [tr("Total downloads"), downloads, formatCompact(downloads)],
+            [tr("Total followers"), followers, formatCompact(followers)],
           ] as const
         ).map(([label, n, shown]) => (
           <div key={label} className="panel p-4">
@@ -55,16 +55,16 @@ function Report({ username }: { username: string }) {
       </div>
 
       {projects.length === 0 ? (
-        <Empty title="No public projects">This user hasn't published anything on Modrinth yet.</Empty>
+        <Empty title={tr("No public projects")}>{tr("This user hasn't published anything on Modrinth yet.")}</Empty>
       ) : (
         <div className="panel overflow-x-auto">
           <table className="w-full min-w-[560px] text-[13px]">
             <thead>
               <tr className="border-b border-line text-left text-[11px] uppercase tracking-wider text-faint">
-                <th className="px-4 py-2.5 font-semibold">Project</th>
-                <th className="px-4 py-2.5 font-semibold">Downloads</th>
-                <th className="px-4 py-2.5 text-right font-semibold">Followers</th>
-                <th className="px-4 py-2.5 text-right font-semibold">Updated</th>
+                <th className="px-4 py-2.5 font-semibold">{tr("Project")}</th>
+                <th className="px-4 py-2.5 font-semibold">{tr("Downloads")}</th>
+                <th className="px-4 py-2.5 text-right font-semibold">{tr("Followers")}</th>
+                <th className="px-4 py-2.5 text-right font-semibold">{tr("Updated")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -118,25 +118,22 @@ export function Stats() {
   return (
     <div>
       <PageHeader
-        title="Creator stats"
-        subtitle="Real download and follower numbers for any Modrinth creator. CurseForge doesn't offer a public author lookup."
+        title={tr("Creator stats")}
+        subtitle={tr("Real download and follower numbers for any Modrinth creator. CurseForge doesn't offer a public author lookup.")}
       />
       <form onSubmit={submit} className="mb-6 flex max-w-md gap-2">
-        <input className="input" placeholder="Modrinth username" value={input} onChange={(e) => setInput(e.target.value)} />
+        <input className="input" placeholder={tr("Modrinth username")} value={input} onChange={(e) => setInput(e.target.value)} />
         <button className="btn btn-primary" disabled={!input.trim()}>
-          Look up
-        </button>
+          {tr("Look up")}</button>
       </form>
       {username ? (
         <Report username={username} />
       ) : (
-        <Empty title="Enter a Modrinth username" icon={<BarChart3 size={28} strokeWidth={1.5} />}>
-          Or link yours in{" "}
+        <Empty title={tr("Enter a Modrinth username")} icon={<BarChart3 size={28} strokeWidth={1.5} />}>
+          {tr("Or link yours in")}{" "}
           <Link to="/profile/edit" query={{ section: "accounts" }} className="text-accent underline underline-offset-2">
-            your profile
-          </Link>{" "}
-          so it shows up here automatically.
-        </Empty>
+            {tr("your profile")}</Link>{" "}
+          {tr("so it shows up here automatically.")}</Empty>
       )}
     </div>
   );

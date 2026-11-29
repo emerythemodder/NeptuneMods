@@ -11,6 +11,7 @@ import type {
   SearchParams,
   SourceResult,
 } from "./types";
+import { tr } from "../lib/i18n";
 
 const API = "https://api.modrinth.com/v2";
 
@@ -169,11 +170,11 @@ export async function getModrinthProject(id: string): Promise<ProjectDetail> {
   }
 
   const links: ProjectLink[] = [{ label: "Modrinth", url: projectUrl(p.slug) }];
-  if (p.source_url) links.push({ label: "Source", url: p.source_url });
-  if (p.issues_url) links.push({ label: "Issues", url: p.issues_url });
-  if (p.wiki_url) links.push({ label: "Wiki", url: p.wiki_url });
+  if (p.source_url) links.push({ label: tr("Source"), url: p.source_url });
+  if (p.issues_url) links.push({ label: tr("Issues"), url: p.issues_url });
+  if (p.wiki_url) links.push({ label: tr("Wiki"), url: p.wiki_url });
   if (p.discord_url) links.push({ label: "Discord", url: p.discord_url });
-  for (const d of p.donation_urls ?? []) links.push({ label: d.platform || "Donate", url: d.url });
+  for (const d of p.donation_urls ?? []) links.push({ label: d.platform || tr("Donate"), url: d.url });
 
   const type = TYPE_FROM_MR[p.project_type] ?? "mods";
   return {
@@ -183,7 +184,7 @@ export async function getModrinthProject(id: string): Promise<ProjectDetail> {
     title: p.title,
     summary: p.description,
     icon: p.icon_url || null,
-    author: author ?? "Unknown",
+    author: author ?? tr("Unknown"),
     downloads: p.downloads,
     follows: p.followers,
     updated: p.updated,

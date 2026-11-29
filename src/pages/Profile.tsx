@@ -8,6 +8,7 @@ import { formatCompact, formatDate, formatNumber } from "../lib/format";
 import { Link } from "../lib/router";
 import { collectionsStore, profileStore, sameProject, type SavedProject } from "../lib/store";
 import { useAsync } from "../lib/useAsync";
+import { tr } from "../lib/i18n";
 
 export async function loadCreator(username: string) {
   const [user, projects] = await Promise.all([getModrinthUser(username), getModrinthUserProjects(username)]);
@@ -24,21 +25,21 @@ function ModrinthSummary({ username }: { username: string }) {
   return (
     <section className="panel p-4">
       <div className="mb-4 flex items-baseline justify-between">
-        <h2 className="text-[14px] font-semibold">On Modrinth</h2>
+        <h2 className="text-[14px] font-semibold">{tr("On Modrinth")}</h2>
         <Link to="/stats" className="inline-flex items-center gap-1 text-[12px] text-muted hover:text-accent">
-          Details <ArrowRight size={12} />
+          {tr("Details")}{" "}<ArrowRight size={12} />
         </Link>
       </div>
       {res.loading ? (
         <Skeleton className="h-12" />
       ) : res.error || !res.data ? (
-        <Notice tone="error">Couldn't find Modrinth user “{username}”.</Notice>
+        <Notice tone="error">{tr("Couldn't find Modrinth user “")}{username}”.</Notice>
       ) : (
         <>
           <div className="grid grid-cols-3 gap-3">
-            <Stat label="Projects" value={formatNumber(res.data.projects.length)} />
-            <Stat label="Downloads" value={formatCompact(res.data.downloads)} title={formatNumber(res.data.downloads)} />
-            <Stat label="Followers" value={formatCompact(res.data.followers)} title={formatNumber(res.data.followers)} />
+            <Stat label={tr("Projects")} value={formatNumber(res.data.projects.length)} />
+            <Stat label={tr("Downloads")} value={formatCompact(res.data.downloads)} title={formatNumber(res.data.downloads)} />
+            <Stat label={tr("Followers")} value={formatCompact(res.data.followers)} title={formatNumber(res.data.followers)} />
           </div>
           {res.data.projects.length > 0 && (
             <div className="mt-4 flex -space-x-1.5">
@@ -49,7 +50,7 @@ function ModrinthSummary({ username }: { username: string }) {
               ))}
             </div>
           )}
-          <p className="mt-3 text-[12px] text-faint">Joined Modrinth {formatDate(res.data.user.created)}</p>
+          <p className="mt-3 text-[12px] text-faint">{tr("Joined Modrinth")}{" "}{formatDate(res.data.user.created)}</p>
         </>
       )}
     </section>
@@ -64,10 +65,9 @@ function NeptuneProjects({ login }: { login: string }) {
     <section>
       <div className="mb-3 flex items-baseline justify-between">
         <h2 className="flex items-center gap-2 text-[15px] font-semibold">
-          <Upload size={14} className="text-faint" /> On Neptune
-        </h2>
+          <Upload size={14} className="text-faint" /> {" "}{tr("On Neptune")}</h2>
         <Link to="/publish" className="inline-flex items-center gap-1 text-[12px] text-muted hover:text-accent">
-          Publish <ArrowRight size={12} />
+          {tr("Publish")}{" "}<ArrowRight size={12} />
         </Link>
       </div>
       {list.length ? (
@@ -77,12 +77,10 @@ function NeptuneProjects({ login }: { login: string }) {
           ))}
         </div>
       ) : (
-        <Empty title="Nothing published yet">
+        <Empty title={tr("Nothing published yet")}>
           <Link to="/publish" className="text-accent underline underline-offset-2">
-            Publish a project
-          </Link>{" "}
-          from a GitHub repo and it shows up here once approved.
-        </Empty>
+            {tr("Publish a project")}</Link>{" "}
+          {tr("from a GitHub repo and it shows up here once approved.")}</Empty>
       )}
     </section>
   );
@@ -101,20 +99,18 @@ export function ProfilePage() {
         profile={profile}
         actions={
           <Link to="/profile/edit" className="btn">
-            <Pencil size={13} /> Customize
-          </Link>
+            <Pencil size={13} /> {" "}{tr("Customize")}</Link>
         }
       />
 
       {isEmpty && (
         <div className="panel flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
-            <p className="font-medium">Make this profile yours</p>
-            <p className="text-[13px] text-muted">Add a name, avatar, banner, bio and links, and pick an accent color for the site.</p>
+            <p className="font-medium">{tr("Make this profile yours")}</p>
+            <p className="text-[13px] text-muted">{tr("Add a name, avatar, banner, bio and links, and pick an accent color for the site.")}</p>
           </div>
           <Link to="/profile/edit" className="btn btn-primary">
-            Customize profile
-          </Link>
+            {tr("Customize profile")}</Link>
         </div>
       )}
 
@@ -122,8 +118,7 @@ export function ProfilePage() {
         <div className="space-y-8 min-w-0">
           <section>
             <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold">
-              <Pin size={14} className="text-faint" /> Pinned
-            </h2>
+              <Pin size={14} className="text-faint" /> {" "}{tr("Pinned")}</h2>
             {profile.pinned.length ? (
               <div className="grid gap-2 sm:grid-cols-2">
                 {profile.pinned.map((p) => (
@@ -131,7 +126,7 @@ export function ProfilePage() {
                     key={`${p.source}:${p.id}`}
                     p={p}
                     action={
-                      <button className="btn btn-ghost btn-icon shrink-0" onClick={() => unpin(p)} aria-label={`Unpin ${p.title}`}>
+                      <button className="btn btn-ghost btn-icon shrink-0" onClick={() => unpin(p)} aria-label={tr("Unpin {a}", { a: p.title })}>
                         <X size={14} />
                       </button>
                     }
@@ -139,7 +134,7 @@ export function ProfilePage() {
                 ))}
               </div>
             ) : (
-              <Empty title="Nothing pinned yet">Open any project and choose “Pin to profile” to show it here.</Empty>
+              <Empty title={tr("Nothing pinned yet")}>{tr("Open any project and choose “Pin to profile” to show it here.")}</Empty>
             )}
           </section>
 
@@ -148,8 +143,7 @@ export function ProfilePage() {
           {profile.showCollections && list.length > 0 && (
             <section>
               <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold">
-                <Bookmark size={14} className="text-faint" /> Collections
-              </h2>
+                <Bookmark size={14} className="text-faint" /> {" "}{tr("Collections")}</h2>
               <div className="grid gap-2 sm:grid-cols-2">
                 {list.map((c) => (
                   <Link key={c.id} to={`/collections/${c.id}`} className="panel flex items-center gap-3 p-3 hover:border-line-strong">
@@ -164,7 +158,7 @@ export function ProfilePage() {
                     <div className="min-w-0">
                       <div className="truncate font-medium">{c.name}</div>
                       <div className="num text-[12px] text-muted">
-                        {c.items.length} project{c.items.length === 1 ? "" : "s"}
+                        {c.items.length} {" "}{tr("project")}{c.items.length === 1 ? "" : "s"}
                       </div>
                     </div>
                   </Link>
@@ -179,14 +173,12 @@ export function ProfilePage() {
             <ModrinthSummary username={profile.modrinthUsername} />
           ) : (
             <div className="panel p-4 text-[13px] text-muted">
-              Publish on Modrinth?{" "}
+              {tr("Publish on Modrinth?")}{" "}
               <Link to="/profile/edit" query={{ section: "accounts" }} className="text-accent underline underline-offset-2">
-                Link your username
-              </Link>{" "}
-              to show your real download and follower counts here.
-            </div>
+                {tr("Link your username")}</Link>{" "}
+              {tr("to show your real download and follower counts here.")}</div>
           )}
-          <p className="text-[12px] text-faint">Your profile, pins and collections are saved in this browser only.</p>
+          <p className="text-[12px] text-faint">{tr("Your profile, pins and collections are saved in this browser only.")}</p>
         </aside>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { ACCENTS } from "../lib/appearance";
 import { accountsEnabled, deleteAccount, signInMethods, signOut, useAuth } from "../lib/auth";
 import { Link } from "../lib/router";
 import { collectionsStore, profileStore, settingsStore, type Theme } from "../lib/store";
+import { LANGS, langPref, setLang, tr } from "../lib/i18n";
 
 function Row({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
@@ -40,25 +41,25 @@ export function SettingsPage() {
       if (data.profile) profileStore.set((p) => ({ ...p, ...data.profile }));
       if (Array.isArray(data.collections)) collectionsStore.set({ list: data.collections });
       if (data.settings) settingsStore.set((s) => ({ ...s, ...data.settings }));
-      setMsg({ tone: "info", text: "Imported." });
+      setMsg({ tone: "info", text: tr("Imported.") });
     } catch {
-      setMsg({ tone: "error", text: "That file isn't a Neptune export." });
+      setMsg({ tone: "error", text: tr("That file isn't a Neptune export.") });
     }
   };
 
   const clearAll = () => {
-    if (!confirm("Delete your profile, collections and settings from this browser?")) return;
+    if (!confirm(tr("Delete your profile, collections and settings from this browser?"))) return;
     profileStore.reset();
     collectionsStore.reset();
     settingsStore.reset();
-    setMsg({ tone: "info", text: "Local data cleared." });
+    setMsg({ tone: "info", text: tr("Local data cleared.") });
   };
 
   const set = (patch: Partial<typeof settings>) => settingsStore.set((s) => ({ ...s, ...patch }));
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Settings" />
+      <PageHeader title={tr("Settings")} />
       {msg && (
         <div className="mb-4">
           <Notice tone={msg.tone}>{msg.text}</Notice>
@@ -67,9 +68,9 @@ export function SettingsPage() {
 
       {accountsEnabled && <AccountSection onMessage={setMsg} />}
 
-      <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">Appearance</h2>
+      <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">{tr("Appearance")}</h2>
       <div className="panel mb-8">
-        <Row title="Theme">
+        <Row title={tr("Theme")}>
           <div className="inline-flex rounded-md border border-line bg-surface p-0.5">
             {(["dark", "light", "system"] as Theme[]).map((t) => (
               <button
@@ -77,12 +78,25 @@ export function SettingsPage() {
                 onClick={() => set({ theme: t })}
                 className={`rounded px-3 py-1 text-[12px] font-medium capitalize ${settings.theme === t ? "bg-surface-2 text-fg shadow-sm" : "text-muted hover:text-fg"}`}
               >
-                {t}
+                {tr(t === "dark" ? "Dark" : t === "light" ? "Light" : "System")}
               </button>
             ))}
           </div>
         </Row>
-        <Row title="Accent color">
+        <Row title={tr("Language")}>
+          <div className="inline-flex rounded-md border border-line bg-surface p-0.5">
+            {LANGS.map((l) => (
+              <button
+                key={l.value}
+                onClick={() => setLang(l.value)}
+                className={`rounded px-3 py-1 text-[12px] font-medium ${langPref() === l.value ? "bg-surface-2 text-fg shadow-sm" : "text-muted hover:text-fg"}`}
+              >
+                {l.value === "auto" ? tr("Auto") : l.label}
+              </button>
+            ))}
+          </div>
+        </Row>
+        <Row title={tr("Accent color")}>
           <div className="flex flex-wrap gap-1.5">
             {ACCENTS.map((a) => (
               <button
@@ -96,36 +110,35 @@ export function SettingsPage() {
                 {settings.accent.toLowerCase() === a.value && <Check size={12} color="#fff" strokeWidth={3} />}
               </button>
             ))}
-            <input type="color" value={settings.accent} onChange={(e) => set({ accent: e.target.value })} className="h-6 w-8 cursor-pointer rounded border border-line bg-surface" aria-label="Custom accent" />
+            <input type="color" value={settings.accent} onChange={(e) => set({ accent: e.target.value })} className="h-6 w-8 cursor-pointer rounded border border-line bg-surface" aria-label={tr("Custom accent")} />
           </div>
         </Row>
-        <Row title="Results layout">
+        <Row title={tr("Results layout")}>
           <Select value={settings.layout} onChange={(e) => set({ layout: e.target.value as "list" | "grid" })} className="w-32">
-            <option value="list">List</option>
-            <option value="grid">Grid</option>
+            <option value="list">{tr("List")}</option>
+            <option value="grid">{tr("Grid")}</option>
           </Select>
         </Row>
       </div>
 
-      <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">Search</h2>
+      <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">{tr("Search")}</h2>
       <div className="panel mb-8">
-        <Row title="Default source" hint="Which site to search when you open a category.">
+        <Row title={tr("Default source")} hint={tr("Which site to search when you open a category.")}>
           <Select value={settings.defaultSource} onChange={(e) => set({ defaultSource: e.target.value as SourceFilter })} className="w-40">
-            <option value="all">Both</option>
-            <option value="modrinth">Modrinth</option>
-            <option value="curseforge">CurseForge</option>
+            <option value="all">{tr("Both")}</option>
+            <option value="modrinth">{tr("Modrinth")}</option>
+            <option value="curseforge">{tr("CurseForge")}</option>
           </Select>
         </Row>
       </div>
 
-      <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">Your data</h2>
+      <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">{tr("Your data")}</h2>
       <div className="panel">
-        <Row title="Export" hint="Download your profile, collections and settings as JSON.">
+        <Row title={tr("Export")} hint={tr("Download your profile, collections and settings as JSON.")}>
           <button className="btn" onClick={exportData}>
-            <Download size={14} /> Export
-          </button>
+            <Download size={14} /> {" "}{tr("Export")}</button>
         </Row>
-        <Row title="Import" hint="Restore from an export, e.g. on another device.">
+        <Row title={tr("Import")} hint={tr("Restore from an export, e.g. on another device.")}>
           <input
             ref={fileRef}
             type="file"
@@ -138,13 +151,11 @@ export function SettingsPage() {
             }}
           />
           <button className="btn" onClick={() => fileRef.current?.click()}>
-            <Upload size={14} /> Import
-          </button>
+            <Upload size={14} /> {" "}{tr("Import")}</button>
         </Row>
-        <Row title="Clear local data" hint="Removes everything Neptune saved in this browser.">
+        <Row title={tr("Clear local data")} hint={tr("Removes everything Neptune saved in this browser.")}>
           <button className="btn text-red-400" onClick={clearAll}>
-            <Trash2 size={14} /> Clear
-          </button>
+            <Trash2 size={14} /> {" "}{tr("Clear")}</button>
         </Row>
       </div>
     </div>
@@ -156,13 +167,13 @@ function AccountSection({ onMessage }: { onMessage: (m: { tone: "info" | "error"
   const [busy, setBusy] = useState(false);
 
   const remove = async () => {
-    if (!confirm("Delete your Neptune account? Your synced profile and collections are deleted too. This can't be undone.")) return;
+    if (!confirm(tr("Delete your Neptune account? Your synced profile and collections are deleted too. This can't be undone."))) return;
     setBusy(true);
     try {
       await deleteAccount();
-      onMessage({ tone: "info", text: "Your account was deleted. Anything saved in this browser is still here until you clear it below." });
+      onMessage({ tone: "info", text: tr("Your account was deleted. Anything saved in this browser is still here until you clear it below.") });
     } catch (e) {
-      onMessage({ tone: "error", text: e instanceof Error ? e.message : "Couldn't delete your account." });
+      onMessage({ tone: "error", text: e instanceof Error ? e.message : tr("Couldn't delete your account.") });
     } finally {
       setBusy(false);
     }
@@ -170,26 +181,23 @@ function AccountSection({ onMessage }: { onMessage: (m: { tone: "info" | "error"
 
   return (
     <>
-      <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">Account</h2>
+      <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">{tr("Account")}</h2>
       <div className="panel mb-8">
         {auth.status === "signed-in" ? (
           <>
-            <Row title={auth.user?.email ?? "Signed in"} hint={`Signed in with ${signInMethods(auth.user).join(", ") || "email"}. Your profile, collections and settings sync to this account.`}>
+            <Row title={auth.user?.email ?? tr("Signed in")} hint={tr("Signed in with {a}. Your profile, collections and settings sync to this account.", { a: signInMethods(auth.user).join(", ") || "email" })}>
               <button className="btn" onClick={() => signOut()}>
-                Sign out
-              </button>
+                {tr("Sign out")}</button>
             </Row>
-            <Row title="Delete account" hint="Removes your account and everything synced to it.">
+            <Row title={tr("Delete account")} hint={tr("Removes your account and everything synced to it.")}>
               <button className="btn text-red-400" onClick={remove} disabled={busy}>
-                <Trash2 size={14} /> Delete
-              </button>
+                <Trash2 size={14} /> {" "}{tr("Delete")}</button>
             </Row>
           </>
         ) : (
-          <Row title="Not signed in" hint="Sign in to keep your profile and collections on every device.">
+          <Row title={tr("Not signed in")} hint={tr("Sign in to keep your profile and collections on every device.")}>
             <Link to="/signin" className="btn btn-primary">
-              Sign in
-            </Link>
+              {tr("Sign in")}</Link>
           </Row>
         )}
       </div>

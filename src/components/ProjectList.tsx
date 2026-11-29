@@ -5,24 +5,25 @@ import { formatCompact, formatNumber, timeAgo } from "../lib/format";
 import { Link } from "../lib/router";
 import type { SavedProject } from "../lib/store";
 import { ProjectIcon, Skeleton, SourceTag } from "./ui";
+import { tr } from "../lib/i18n";
 
 export const projectPath = (p: { source: string; id: string }) => `/project/${p.source}/${encodeURIComponent(p.id)}`;
 
 function Meta({ p }: { p: Project }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted">
-      <span className="num inline-flex items-center gap-1" title={`${formatNumber(p.downloads)} downloads`}>
+      <span className="num inline-flex items-center gap-1" title={tr("{a} downloads", { a: formatNumber(p.downloads) })}>
         <Download size={12} className="text-faint" />
         {formatCompact(p.downloads)}
       </span>
       {p.follows != null && (
-        <span className="num inline-flex items-center gap-1" title={`${formatNumber(p.follows)} ${p.source === "neptune" ? "GitHub stars" : "followers"}`}>
+        <span className="num inline-flex items-center gap-1" title={`${formatNumber(p.follows)} ${p.source === "neptune" ? tr("GitHub stars") : "followers"}`}>
           {p.source === "neptune" ? <Star size={12} className="text-faint" /> : <Heart size={12} className="text-faint" />}
           {formatCompact(p.follows)}
         </span>
       )}
       {p.updated && (
-        <span className="inline-flex items-center gap-1" title={`Updated ${new Date(p.updated).toLocaleString()}`}>
+        <span className="inline-flex items-center gap-1" title={tr("Updated {a}", { a: new Date(p.updated).toLocaleString() })}>
           <RefreshCw size={11} className="text-faint" />
           {timeAgo(p.updated)}
         </span>
@@ -61,7 +62,7 @@ export function ProjectRow({ p }: { p: Project }) {
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <h3 className="font-semibold text-fg group-hover:text-accent transition-colors">{p.title}</h3>
-          <span className="text-[12px] text-muted">by {p.author}</span>
+          <span className="text-[12px] text-muted">{tr("by")}{" "}{p.author}</span>
           <SourceTag source={p.source} />
         </div>
         <p className="text-[13px] text-muted line-clamp-2">{p.summary}</p>
@@ -82,7 +83,7 @@ export function ProjectCard({ p }: { p: Project }) {
         <div className="min-w-0">
           <h3 className="truncate font-semibold text-fg group-hover:text-accent transition-colors">{p.title}</h3>
           <div className="flex items-center gap-2 text-[12px] text-muted">
-            <span className="truncate">by {p.author}</span>
+            <span className="truncate">{tr("by")}{" "}{p.author}</span>
             <SourceTag source={p.source} />
           </div>
         </div>
@@ -141,7 +142,7 @@ export function SavedTile({ p, action }: { p: SavedProject; action?: React.React
         <div className="min-w-0">
           <div className="truncate font-medium text-fg group-hover:text-accent transition-colors">{p.title}</div>
           <div className="flex items-center gap-2 text-[12px] text-muted">
-            <span className="truncate">by {p.author}</span>
+            <span className="truncate">{tr("by")}{" "}{p.author}</span>
             <SourceTag source={p.source} />
           </div>
         </div>

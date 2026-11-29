@@ -16,10 +16,11 @@ import { Publish } from "./pages/Publish";
 import { ResetPassword, SignIn } from "./pages/SignIn";
 import { SettingsPage } from "./pages/Settings";
 import { Stats } from "./pages/Stats";
+import { tr } from "./lib/i18n";
 
 function useTitle(title: string) {
   useEffect(() => {
-    document.title = title ? `${title} · Neptune` : "Neptune";
+    document.title = title ? tr("{a} · Neptune", { a: title }) : "Neptune";
   }, [title]);
 }
 
@@ -35,23 +36,22 @@ function Routes() {
     page = <Browse key={b} type={b} />;
   } else if (a === "project" && (b === "neptune" || b === "modrinth" || b === "curseforge") && c) {
     page = <ProjectPage key={`${b}/${c}`} source={b} id={c} />;
-  } else if (a === "publish") [title, page] = ["Publish", <Publish />];
-  else if (a === "download") [title, page] = ["Download the launcher", <Download />];
-  else if (a === "signin") [title, page] = ["Sign in", <SignIn />];
-  else if (a === "reset-password") [title, page] = ["Reset password", <ResetPassword />];
-  else if (a === "collections" && !b) [title, page] = ["Collections", <Collections />];
-  else if (a === "collections" && b) [title, page] = ["Collection", <CollectionPage id={b} />];
-  else if (a === "profile" && b === "edit") [title, page] = ["Customize profile", <ProfileEdit />];
-  else if (a === "profile") [title, page] = ["Profile", <ProfilePage />];
-  else if (a === "stats") [title, page] = ["Creator stats", <Stats />];
-  else if (a === "settings") [title, page] = ["Settings", <SettingsPage />];
+  } else if (a === "publish") [title, page] = [tr("Publish"), <Publish />];
+  else if (a === "download") [title, page] = [tr("Download the launcher"), <Download />];
+  else if (a === "signin") [title, page] = [tr("Sign in"), <SignIn />];
+  else if (a === "reset-password") [title, page] = [tr("Reset password"), <ResetPassword />];
+  else if (a === "collections" && !b) [title, page] = [tr("Collections"), <Collections />];
+  else if (a === "collections" && b) [title, page] = [tr("Collection"), <CollectionPage id={b} />];
+  else if (a === "profile" && b === "edit") [title, page] = [tr("Customize profile"), <ProfileEdit />];
+  else if (a === "profile") [title, page] = [tr("Profile"), <ProfilePage />];
+  else if (a === "stats") [title, page] = [tr("Creator stats"), <Stats />];
+  else if (a === "settings") [title, page] = [tr("Settings"), <SettingsPage />];
   else {
-    title = "Not found";
+    title = tr("Not found");
     page = (
-      <Empty title="Page not found">
+      <Empty title={tr("Page not found")}>
         <Link to="/" className="text-accent underline underline-offset-2">
-          Go home
-        </Link>
+          {tr("Go home")}</Link>
       </Empty>
     );
   }

@@ -14,6 +14,7 @@ import type {
   SortKey,
   SourceResult,
 } from "./types";
+import { tr } from "../lib/i18n";
 
 const API = "https://api.curseforge.com/v1";
 // CurseForge refuses any request where index + pageSize goes past this.
@@ -81,7 +82,7 @@ function fromMod(m: CfMod, fallbackType: ContentType): Project {
     title: m.name,
     summary: m.summary,
     icon: m.logo?.thumbnailUrl || m.logo?.url || null,
-    author: m.authors[0]?.name ?? "Unknown",
+    author: m.authors[0]?.name ?? tr("Unknown"),
     downloads: m.downloadCount,
     follows: null,
     updated: m.dateModified,
@@ -111,14 +112,14 @@ export async function searchCurseForge(p: SearchParams, limit: number): Promise<
   if (p.loader) {
     const id = LOADER_IDS[p.loader];
     if (id == null) {
-      return { hits: [], total: 0, skipped: `CurseForge can't filter ${CONTENT[p.type].label.toLowerCase()} by ${loaderLabel(p.loader)}.` };
+      return { hits: [], total: 0, skipped: tr("CurseForge can't filter {a} by {b}.", { a: CONTENT[p.type].label.toLowerCase(), b: loaderLabel(p.loader) }) };
     }
     qs.set("modLoaderType", String(id));
   }
 
   const index = (p.page - 1) * limit;
   if (index + limit > MAX_RESULTS) {
-    return { hits: [], total: MAX_RESULTS, capped: true, skipped: "CurseForge only returns the first 10,000 results." };
+    return { hits: [], total: MAX_RESULTS, capped: true, skipped: tr("CurseForge only returns the first 10,000 results.") };
   }
   qs.set("index", String(index));
 
@@ -137,9 +138,9 @@ export async function getCurseForgeProject(id: string): Promise<ProjectDetail> {
   ]);
   const base = fromMod(m, "mods");
   const links: ProjectLink[] = [{ label: "CurseForge", url: m.links.websiteUrl }];
-  if (m.links.sourceUrl) links.push({ label: "Source", url: m.links.sourceUrl });
-  if (m.links.issuesUrl) links.push({ label: "Issues", url: m.links.issuesUrl });
-  if (m.links.wikiUrl) links.push({ label: "Wiki", url: m.links.wikiUrl });
+  if (m.links.sourceUrl) links.push({ label: tr("Source"), url: m.links.sourceUrl });
+  if (m.links.issuesUrl) links.push({ label: tr("Issues"), url: m.links.issuesUrl });
+  if (m.links.wikiUrl) links.push({ label: tr("Wiki"), url: m.links.wikiUrl });
   return {
     ...base,
     bodyHtml: sanitizeHtml(desc.data || ""),

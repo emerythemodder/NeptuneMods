@@ -1,4 +1,5 @@
 import type { ContentType, Edition, SortKey } from "../api/types";
+import { tr } from "./i18n";
 
 export interface ContentConfig {
   edition: Edition;
@@ -17,8 +18,8 @@ export interface ContentConfig {
 export const CONTENT: Record<ContentType, ContentConfig> = {
   mods: {
     edition: "java",
-    label: "Mods",
-    singular: "mod",
+    label: tr("Mods"),
+    singular: tr("mod"),
     modrinth: "mod",
     curseforge: 6,
     files: [".jar"],
@@ -26,8 +27,8 @@ export const CONTENT: Record<ContentType, ContentConfig> = {
   },
   modpacks: {
     edition: "java",
-    label: "Modpacks",
-    singular: "modpack",
+    label: tr("Modpacks"),
+    singular: tr("modpack"),
     modrinth: "modpack",
     curseforge: 4471,
     files: [".mrpack", ".zip"],
@@ -35,8 +36,8 @@ export const CONTENT: Record<ContentType, ContentConfig> = {
   },
   resourcepacks: {
     edition: "java",
-    label: "Resource packs",
-    singular: "resource pack",
+    label: tr("Resource packs"),
+    singular: tr("resource pack"),
     modrinth: "resourcepack",
     curseforge: 12,
     files: [".zip"],
@@ -44,8 +45,8 @@ export const CONTENT: Record<ContentType, ContentConfig> = {
   },
   shaders: {
     edition: "java",
-    label: "Shaders",
-    singular: "shader",
+    label: tr("Shaders"),
+    singular: tr("shader"),
     modrinth: "shader",
     curseforge: 6552,
     files: [".zip"],
@@ -53,8 +54,8 @@ export const CONTENT: Record<ContentType, ContentConfig> = {
   },
   datapacks: {
     edition: "java",
-    label: "Data packs",
-    singular: "data pack",
+    label: tr("Data packs"),
+    singular: tr("data pack"),
     modrinth: "datapack",
     curseforge: 6945,
     files: [".zip"],
@@ -62,8 +63,8 @@ export const CONTENT: Record<ContentType, ContentConfig> = {
   },
   plugins: {
     edition: "java",
-    label: "Plugins",
-    singular: "plugin",
+    label: tr("Plugins"),
+    singular: tr("plugin"),
     modrinth: "plugin",
     curseforge: 5,
     files: [".jar"],
@@ -71,8 +72,8 @@ export const CONTENT: Record<ContentType, ContentConfig> = {
   },
   worlds: {
     edition: "java",
-    label: "Worlds",
-    singular: "world",
+    label: tr("Worlds"),
+    singular: tr("world"),
     modrinth: null,
     curseforge: 17,
     files: [".zip"],
@@ -80,8 +81,8 @@ export const CONTENT: Record<ContentType, ContentConfig> = {
   },
   "bedrock-addons": {
     edition: "bedrock",
-    label: "Add-ons",
-    singular: "Bedrock add-on",
+    label: tr("Add-ons"),
+    singular: tr("Bedrock add-on"),
     modrinth: null,
     curseforge: 4984,
     files: [".mcaddon", ".mcpack"],
@@ -89,8 +90,8 @@ export const CONTENT: Record<ContentType, ContentConfig> = {
   },
   "bedrock-maps": {
     edition: "bedrock",
-    label: "Maps",
-    singular: "Bedrock map",
+    label: tr("Maps"),
+    singular: tr("Bedrock map"),
     modrinth: null,
     curseforge: 6913,
     files: [".mcworld", ".mctemplate"],
@@ -98,8 +99,8 @@ export const CONTENT: Record<ContentType, ContentConfig> = {
   },
   "bedrock-texturepacks": {
     edition: "bedrock",
-    label: "Texture packs",
-    singular: "Bedrock texture pack",
+    label: tr("Texture packs"),
+    singular: tr("Bedrock texture pack"),
     modrinth: null,
     curseforge: 6929,
     files: [".mcpack"],
@@ -107,8 +108,8 @@ export const CONTENT: Record<ContentType, ContentConfig> = {
   },
   "bedrock-scripts": {
     edition: "bedrock",
-    label: "Scripts",
-    singular: "Bedrock script",
+    label: tr("Scripts"),
+    singular: tr("Bedrock script"),
     modrinth: null,
     curseforge: 6940,
     files: [".mcaddon", ".mcpack"],
@@ -116,8 +117,8 @@ export const CONTENT: Record<ContentType, ContentConfig> = {
   },
   "bedrock-skins": {
     edition: "bedrock",
-    label: "Skins",
-    singular: "Bedrock skin pack",
+    label: tr("Skins"),
+    singular: tr("Bedrock skin pack"),
     modrinth: null,
     curseforge: 6925,
     files: [".mcpack"],
@@ -142,11 +143,11 @@ export function isContentType(v: string): v is ContentType {
 }
 
 export const SORTS: { value: SortKey; label: string }[] = [
-  { value: "relevance", label: "Relevance" },
-  { value: "downloads", label: "Downloads" },
-  { value: "follows", label: "Popularity" },
-  { value: "newest", label: "Newest" },
-  { value: "updated", label: "Recently updated" },
+  { value: "relevance", label: tr("Relevance") },
+  { value: "downloads", label: tr("Downloads") },
+  { value: "follows", label: tr("Popularity") },
+  { value: "newest", label: tr("Newest") },
+  { value: "updated", label: tr("Recently updated") },
 ];
 
 const LOADER_LABELS: Record<string, string> = {

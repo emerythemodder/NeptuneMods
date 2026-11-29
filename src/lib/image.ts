@@ -1,10 +1,11 @@
+import { tr } from "./i18n";
 /**
  * Downscale an uploaded image to a data URL small enough for localStorage.
  * With `square`, the image is center-cropped to a square first.
  */
 export function resizeImage(file: File, maxW: number, maxH: number, square = false): Promise<string> {
   return new Promise((resolve, reject) => {
-    if (!file.type.startsWith("image/")) return reject(new Error("That file isn't an image."));
+    if (!file.type.startsWith("image/")) return reject(new Error(tr("That file isn't an image.")));
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
@@ -27,7 +28,7 @@ export function resizeImage(file: File, maxW: number, maxH: number, square = fal
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("Couldn't read that image."));
+      reject(new Error(tr("Couldn't read that image.")));
     };
     img.src = url;
   });
