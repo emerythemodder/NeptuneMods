@@ -6,12 +6,14 @@ import { profileStore, settingsStore } from "../lib/store";
 import { accountsEnabled, signOut, useAuth } from "../lib/auth";
 import { useSyncStatus } from "../lib/sync";
 import { Avatar, displayName } from "./Avatar";
+import { tr } from "../lib/i18n";
+import { BubbleLogo } from "./BubbleLogo";
 
 export function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2 shrink-0 text-fg">
-      <img src="./logo.png" alt="" width={26} height={26} className="shrink-0" />
-      <span className="font-semibold tracking-tight text-[15px]">Neptune</span>
+      <BubbleLogo size={26} />
+      <span className="font-semibold tracking-tight text-[15px]">{tr("Neptune")}</span>
     </Link>
   );
 }
@@ -41,13 +43,13 @@ function SearchBox({ className = "" }: { className?: string }) {
         onChange={(e) => setValue(e.target.value)}
         placeholder={
           onBrowse
-            ? `Search ${CONTENT[segments[1] as keyof typeof CONTENT].label.toLowerCase()}`
+            ? tr("Search {a}", { a: CONTENT[segments[1] as keyof typeof CONTENT].label.toLowerCase() })
             : edition === "bedrock"
-              ? "Search add-ons, maps, skins…"
-              : "Search mods, modpacks, shaders…"
+              ? tr("Search add-ons, maps, skins…")
+              : tr("Search mods, modpacks, shaders…")
         }
         className="input pl-8 pr-8"
-        aria-label="Search"
+        aria-label={tr("Search")}
       />
       {value && (
         <button
@@ -57,7 +59,7 @@ function SearchBox({ className = "" }: { className?: string }) {
             if (onBrowse) navigate(`/browse/${segments[1]}`, { ...Object.fromEntries(query), q: undefined, page: undefined });
           }}
           className="absolute right-2 top-1/2 -translate-y-1/2 text-faint hover:text-fg"
-          aria-label="Clear search"
+          aria-label={tr("Clear search")}
         >
           <X size={14} />
         </button>
@@ -66,7 +68,7 @@ function SearchBox({ className = "" }: { className?: string }) {
   );
 }
 
-const SYNC_LABEL = { off: "", loading: "Syncing…", saving: "Saving…", saved: "Synced to your account", error: "Couldn't sync. Changes are kept here." };
+const SYNC_LABEL = { off: "", loading: tr("Syncing…"), saving: tr("Saving…"), saved: tr("Synced to your account"), error: tr("Couldn't sync. Changes are kept here.") };
 
 function UserMenu() {
   const profile = profileStore.use();
@@ -91,18 +93,18 @@ function UserMenu() {
   }, [open]);
 
   const items: [string, string, ReactNode][] = [
-    ["/profile", "Profile", <User size={14} />],
-    ["/profile/edit", "Customize profile", <Pencil size={14} />],
-    ["/collections", "Collections", <Bookmark size={14} />],
-    ["/publish", "Publish a project", <Upload size={14} />],
-    ["/download", "Download the launcher", <Download size={14} />],
-    ["/stats", "Creator stats", <BarChart3 size={14} />],
-    ["/settings", "Settings", <Settings size={14} />],
+    ["/profile", tr("Profile"), <User size={14} />],
+    ["/profile/edit", tr("Customize profile"), <Pencil size={14} />],
+    ["/collections", tr("Collections"), <Bookmark size={14} />],
+    ["/publish", tr("Publish a project"), <Upload size={14} />],
+    ["/download", tr("Download the launcher"), <Download size={14} />],
+    ["/stats", tr("Creator stats"), <BarChart3 size={14} />],
+    ["/settings", tr("Settings"), <Settings size={14} />],
   ];
 
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} className="flex items-center rounded-full" aria-label="Account menu" aria-expanded={open}>
+      <button onClick={() => setOpen((o) => !o)} className="flex items-center rounded-full" aria-label={tr("Account menu")} aria-expanded={open}>
         <Avatar profile={profile} size={30} />
       </button>
       {open && (
@@ -132,8 +134,7 @@ function UserMenu() {
               onClick={() => signOut()}
               className="mt-1 flex w-full items-center gap-2.5 border-t border-line px-3 py-2 text-left text-[13px] text-muted hover:bg-surface-2 hover:text-fg"
             >
-              <LogOut size={14} /> Sign out
-            </button>
+              <LogOut size={14} /> {" "}{tr("Sign out")}</button>
           )}
         </div>
       )}
@@ -148,8 +149,8 @@ function TypeNav() {
   // On a browse page the edition follows the page; elsewhere it's the last one picked.
   const edition = active ? CONTENT[active as keyof typeof CONTENT].edition : settings.edition;
   return (
-    <nav className="scroll-x -mb-px flex items-center gap-1 overflow-x-auto" aria-label="Content types">
-      <div className="mr-2 flex shrink-0 rounded-md border border-line bg-surface p-0.5" role="group" aria-label="Edition">
+    <nav className="scroll-x -mb-px flex items-center gap-1 overflow-x-auto" aria-label={tr("Content types")}>
+      <div className="mr-2 flex shrink-0 rounded-md border border-line bg-surface p-0.5" role="group" aria-label={tr("Edition")}>
         {EDITIONS.map((e) => (
           <button
             key={e.value}
@@ -192,18 +193,15 @@ export function Layout({ children }: { children: ReactNode }) {
             <SearchBox className="hidden sm:block flex-1 max-w-lg" />
             <div className="ml-auto flex items-center gap-1">
               <Link to="/download" className="btn mr-1 hidden md:inline-flex">
-                <Download size={14} /> Get the app
-              </Link>
+                <Download size={14} /> {" "}{tr("Get the app")}</Link>
               <Link to="/publish" className="btn mr-1 hidden lg:inline-flex">
-                <Upload size={14} /> Publish
-              </Link>
-              <Link to="/collections" className="btn btn-ghost btn-icon" title="Collections" aria-label="Collections">
+                <Upload size={14} /> {" "}{tr("Publish")}</Link>
+              <Link to="/collections" className="btn btn-ghost btn-icon" title={tr("Collections")} aria-label={tr("Collections")}>
                 <Bookmark size={16} />
               </Link>
               {accountsEnabled && auth.status === "signed-out" && (
                 <Link to="/signin" className="btn btn-primary mr-1">
-                  Sign in
-                </Link>
+                  {tr("Sign in")}</Link>
               )}
               <UserMenu />
             </div>
@@ -215,8 +213,8 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">{children}</main>
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-[12px] text-faint">
-          <span>Project data from GitHub, Modrinth and CurseForge.</span>
-          <span>Not affiliated with Mojang, Modrinth or CurseForge.</span>
+          <span>{tr("Project data from GitHub, Modrinth and CurseForge.")}</span>
+          <span>{tr("Not affiliated with Mojang, Modrinth or CurseForge.")}</span>
         </div>
       </footer>
     </div>

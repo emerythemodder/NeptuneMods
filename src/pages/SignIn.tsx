@@ -13,6 +13,8 @@ import {
   type SocialProvider,
 } from "../lib/auth";
 import { Link, navigate, useRoute } from "../lib/router";
+import { tr } from "../lib/i18n";
+import { BubbleLogo } from "../components/BubbleLogo";
 
 const MIN_PASSWORD = 8;
 
@@ -48,7 +50,7 @@ function PasswordInput({ value, onChange, autoComplete }: { value: string; onCha
         type="button"
         onClick={() => setShow((s) => !s)}
         className="absolute right-2 top-1/2 -translate-y-1/2 text-faint hover:text-fg"
-        aria-label={show ? "Hide password" : "Show password"}
+        aria-label={show ? tr("Hide password") : tr("Show password")}
       >
         {show ? <EyeOff size={15} /> : <Eye size={15} />}
       </button>
@@ -60,7 +62,7 @@ function Card({ title, subtitle, children }: { title: string; subtitle?: string;
   return (
     <div className="mx-auto max-w-sm pt-4 sm:pt-10">
       <div className="mb-6 text-center">
-        <img src="./logo.png" alt="" width={44} height={44} className="mx-auto mb-3" />
+        <BubbleLogo size={44} className="mx-auto mb-3 block" />
         <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
         {subtitle && <p className="mt-1 text-[13px] text-muted">{subtitle}</p>}
       </div>
@@ -81,35 +83,33 @@ export function SignIn() {
 
   if (!accountsEnabled) {
     return (
-      <Card title="Sign in">
-        <Notice>Accounts aren't switched on for this copy of Neptune yet. Your profile and collections are still saved in this browser.</Notice>
+      <Card title={tr("Sign in")}>
+        <Notice>{tr("Accounts aren't switched on for this copy of Neptune yet. Your profile and collections are still saved in this browser.")}</Notice>
       </Card>
     );
   }
 
   if (auth.status === "signed-in") {
     return (
-      <Card title="You're signed in" subtitle={auth.user?.email ?? undefined}>
+      <Card title={tr("You're signed in")} subtitle={auth.user?.email ?? undefined}>
         <Link to="/profile" className="btn btn-primary w-full">
-          Go to your profile
-        </Link>
+          {tr("Go to your profile")}</Link>
       </Card>
     );
   }
 
   if (sent) {
     return (
-      <Card title="Check your email">
+      <Card title={tr("Check your email")}>
         <div className="space-y-3 text-center text-[13px] text-muted">
           <MailCheck size={28} className="mx-auto text-accent" strokeWidth={1.5} />
           <p>
-            We sent a link to <span className="text-fg">{email}</span>.{" "}
-            {sent === "confirm" ? "Open it to confirm your account and you'll be signed in." : "Open it to choose a new password."}
+            {tr("We sent a link to")}{" "}<span className="text-fg">{email}</span>.{" "}
+            {sent === "confirm" ? tr("Open it to confirm your account and you'll be signed in.") : tr("Open it to choose a new password.")}
           </p>
-          <p className="text-faint">Nothing there after a few minutes? Check spam, or try again.</p>
+          <p className="text-faint">{tr("Nothing there after a few minutes? Check spam, or try again.")}</p>
           <button className="btn w-full" onClick={() => setSent(null)}>
-            Back
-          </button>
+            {tr("Back")}</button>
         </div>
       </Card>
     );
@@ -121,7 +121,7 @@ export function SignIn() {
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : tr("Something went wrong."));
     } finally {
       setBusy(false);
     }
@@ -134,7 +134,7 @@ export function SignIn() {
         await sendPasswordReset(email.trim());
         setSent("reset");
       } else if (mode === "signup") {
-        if (password.length < MIN_PASSWORD) throw new Error(`Use at least ${MIN_PASSWORD} characters for your password.`);
+        if (password.length < MIN_PASSWORD) throw new Error(tr("Use at least {a} characters for your password.", { a: MIN_PASSWORD }));
         const ready = await signUpWithEmail(email.trim(), password);
         if (!ready) setSent("confirm");
       } else {
@@ -144,9 +144,9 @@ export function SignIn() {
   };
 
   const titles = {
-    signin: ["Sign in to Neptune", "Your profile and collections follow you to any device."],
-    signup: ["Create your account", "Free. Your profile and collections follow you to any device."],
-    forgot: ["Reset your password", "We'll email you a link to choose a new one."],
+    signin: [tr("Sign in to Neptune"), tr("Your profile and collections follow you to any device.")],
+    signup: [tr("Create your account"), tr("Free. Your profile and collections follow you to any device.")],
+    forgot: [tr("Reset your password"), tr("We'll email you a link to choose a new one.")],
   } as const;
 
   return (
@@ -156,59 +156,54 @@ export function SignIn() {
           <div className="space-y-2">
             {SOCIAL_PROVIDERS.map((p) => (
               <button key={p.id} type="button" className="btn h-9 w-full" disabled={busy} onClick={() => go(() => signInWithProvider(p.id))}>
-                <ProviderMark id={p.id} /> Continue with {p.label}
+                <ProviderMark id={p.id} /> {" "}{tr("Continue with")}{" "}{p.label}
               </button>
             ))}
           </div>
           <div className="my-4 flex items-center gap-3 text-[11px] uppercase tracking-wider text-faint">
-            <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+            <span className="h-px flex-1 bg-line" /> {" "}{tr("or")}{" "}<span className="h-px flex-1 bg-line" />
           </div>
         </>
       )}
 
       <form onSubmit={submit} className="space-y-3">
         <label className="block">
-          <span className="label">Email</span>
+          <span className="label">{tr("Email")}</span>
           <input className="input h-9" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
         </label>
         {mode !== "forgot" && (
           <label className="block">
             <span className="label flex justify-between">
-              Password
-              {mode === "signin" && (
+              {tr("Password")}{mode === "signin" && (
                 <button type="button" className="text-accent hover:underline" onClick={() => setMode("forgot")}>
-                  Forgot?
-                </button>
+                  {tr("Forgot?")}</button>
               )}
             </span>
             <PasswordInput value={password} onChange={setPassword} autoComplete={mode === "signup" ? "new-password" : "current-password"} />
-            {mode === "signup" && <span className="mt-1 block text-[12px] text-faint">At least {MIN_PASSWORD} characters.</span>}
+            {mode === "signup" && <span className="mt-1 block text-[12px] text-faint">{tr("At least")}{" "}{MIN_PASSWORD} {" "}{tr("characters.")}</span>}
           </label>
         )}
         {error && <Notice tone="error">{error}</Notice>}
         <button className="btn btn-primary h-9 w-full" disabled={busy}>
-          {busy ? "One moment…" : mode === "signup" ? "Create account" : mode === "forgot" ? "Send reset link" : "Sign in"}
+          {busy ? tr("One moment…") : mode === "signup" ? tr("Create account") : mode === "forgot" ? tr("Send reset link") : tr("Sign in")}
         </button>
       </form>
 
       <p className="mt-4 text-center text-[13px] text-muted">
         {mode === "signup" ? (
           <>
-            Already have an account?{" "}
+            {tr("Already have an account?")}{" "}
             <button className="text-accent hover:underline" onClick={() => setMode("signin")}>
-              Sign in
-            </button>
+              {tr("Sign in")}</button>
           </>
         ) : mode === "forgot" ? (
           <button className="text-accent hover:underline" onClick={() => setMode("signin")}>
-            Back to sign in
-          </button>
+            {tr("Back to sign in")}</button>
         ) : (
           <>
-            New to Neptune?{" "}
+            {tr("New to Neptune?")}{" "}
             <button className="text-accent hover:underline" onClick={() => setMode("signup")}>
-              Create an account
-            </button>
+              {tr("Create an account")}</button>
           </>
         )}
       </p>
@@ -224,40 +219,39 @@ export function ResetPassword() {
 
   if (auth.status !== "signed-in") {
     return (
-      <Card title="Reset your password">
-        <Notice>Open this page from the link in your reset email. Links expire after an hour.</Notice>
+      <Card title={tr("Reset your password")}>
+        <Notice>{tr("Open this page from the link in your reset email. Links expire after an hour.")}</Notice>
         <Link to="/signin" className="btn mt-3 w-full">
-          Back to sign in
-        </Link>
+          {tr("Back to sign in")}</Link>
       </Card>
     );
   }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (password.length < MIN_PASSWORD) return setError(`Use at least ${MIN_PASSWORD} characters.`);
+    if (password.length < MIN_PASSWORD) return setError(tr("Use at least {a} characters.", { a: MIN_PASSWORD }));
     setBusy(true);
     setError("");
     try {
       await updatePassword(password);
       navigate("/profile");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't change your password.");
+      setError(err instanceof Error ? err.message : tr("Couldn't change your password."));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Card title="Choose a new password" subtitle={auth.user?.email ?? undefined}>
+    <Card title={tr("Choose a new password")} subtitle={auth.user?.email ?? undefined}>
       <form onSubmit={submit} className="space-y-3">
         <label className="block">
-          <span className="label">New password</span>
+          <span className="label">{tr("New password")}</span>
           <PasswordInput value={password} onChange={setPassword} autoComplete="new-password" />
         </label>
         {error && <Notice tone="error">{error}</Notice>}
         <button className="btn btn-primary h-9 w-full" disabled={busy}>
-          {busy ? "Saving…" : "Save password"}
+          {busy ? tr("Saving…") : tr("Save password")}
         </button>
       </form>
     </Card>

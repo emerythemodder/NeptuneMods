@@ -1,15 +1,24 @@
 import { useState } from "react";
 import { BANNER_GRADIENTS } from "../lib/appearance";
 import type { Profile } from "../lib/store";
+import { tr } from "../lib/i18n";
+import { BubbleLogo } from "./BubbleLogo";
 
 export function displayName(p: Profile): string {
-  return p.displayName.trim() || p.handle.trim() || "Player";
+  return p.displayName.trim() || p.handle.trim() || tr("Player");
 }
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return "?";
   return (parts.length > 1 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 2)).toUpperCase();
+}
+
+/** Stable 0..1 seed per name so every default avatar's film swirls differently. */
+function seedFor(name: string): number {
+  let h = 7;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+  return h / 9973;
 }
 
 export function avatarUrl(p: Profile, size: number): string | null {
@@ -38,10 +47,11 @@ export function Avatar({ profile, size = 32, className = "" }: { profile: Profil
   }
   return (
     <div
-      style={{ ...style, fontSize: size * 0.38 }}
-      className={`${rounded} shrink-0 flex items-center justify-center bg-accent-soft text-accent font-semibold ${className}`}
+      style={{ ...style, fontSize: size * 0.44 }}
+      className={`avatar-bubble rounded-full shrink-0 ${className}`}
     >
-      {initials(displayName(profile))}
+      <BubbleLogo size={size} seed={seedFor(displayName(profile))} className="absolute inset-0" />
+      <span className="relative">{initials(displayName(profile))}</span>
     </div>
   );
 }

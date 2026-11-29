@@ -10,6 +10,7 @@ import { CONTENT, EDITIONS, typesFor } from "../lib/content";
 import { formatNumber } from "../lib/format";
 import { Link, navigate } from "../lib/router";
 import { useAsync } from "../lib/useAsync";
+import { tr } from "../lib/i18n";
 
 function Shelf({ title, type, sort }: { title: string; type: ContentType; sort: SortKey }) {
   const res = useAsync(
@@ -21,13 +22,13 @@ function Shelf({ title, type, sort }: { title: string; type: ContentType; sort: 
       <div className="mb-3 flex items-baseline justify-between">
         <h2 className="text-[15px] font-semibold">{title}</h2>
         <Link to={`/browse/${type}`} query={{ s: sort }} className="inline-flex items-center gap-1 text-[13px] text-muted hover:text-accent">
-          See all <ArrowRight size={13} />
+          {tr("See all")}{" "}<ArrowRight size={13} />
         </Link>
       </div>
       {res.loading ? (
         <ResultsSkeleton rows={4} />
       ) : res.error || !res.data?.hits.length ? (
-        <Notice tone="error">Couldn't load {CONTENT[type].label.toLowerCase()} right now.</Notice>
+        <Notice tone="error">{tr("Couldn't load")}{" "}{CONTENT[type].label.toLowerCase()} {" "}{tr("right now.")}</Notice>
       ) : (
         <div className="panel overflow-hidden">
           {res.data.hits.slice(0, 4).map((p) => (
@@ -47,23 +48,21 @@ function NeptuneShelf() {
     return (
       <section className="panel flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
-          <h2 className="text-[15px] font-semibold">Publish on Neptune</h2>
+          <h2 className="text-[15px] font-semibold">{tr("Publish on Neptune")}</h2>
           <p className="mt-1 max-w-xl text-[13px] text-muted">
-            Host your mod's files as GitHub Releases and list them here, next to Modrinth and CurseForge. New releases show up automatically.
-          </p>
+            {tr("Host your mod's files as GitHub Releases and list them here, next to Modrinth and CurseForge. New releases show up automatically.")}</p>
         </div>
         <Link to="/publish" className="btn btn-primary">
-          <Upload size={14} /> Publish a project
-        </Link>
+          <Upload size={14} /> {" "}{tr("Publish a project")}</Link>
       </section>
     );
   }
   return (
     <section>
       <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-[15px] font-semibold">New on Neptune</h2>
+        <h2 className="text-[15px] font-semibold">{tr("New on Neptune")}</h2>
         <Link to="/browse/mods" query={{ src: "neptune", s: "newest" }} className="inline-flex items-center gap-1 text-[13px] text-muted hover:text-accent">
-          See all <ArrowRight size={13} />
+          {tr("See all")}{" "}<ArrowRight size={13} />
         </Link>
       </div>
       <div className="panel overflow-hidden">
@@ -89,24 +88,21 @@ export function Home() {
         <div className="flex items-center gap-10">
           <div className="min-w-0 flex-1">
             <h1 className="max-w-2xl text-[28px] font-semibold leading-tight tracking-tight sm:text-[34px]">
-              Search Neptune, Modrinth and CurseForge in one place.
-            </h1>
+              {tr("Search Neptune, Modrinth and CurseForge in one place.")}</h1>
             <p className="mt-3 max-w-xl text-muted">
-              Java mods, modpacks and shaders, and Bedrock add-ons, maps and skins. Filter by game version and loader, save what
-              you find to collections, and pin favourites to your profile.
-            </p>
+              {tr("Java mods, modpacks and shaders, and Bedrock add-ons, maps and skins. Filter by game version and loader, save what you find to collections, and pin favourites to your profile.")}</p>
             <form onSubmit={submit} className="mt-6 flex max-w-xl gap-2">
               <div className="relative flex-1">
                 <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="Try “sodium” or “create”"
+                  placeholder={tr("Try “sodium” or “create”")}
                   className="input h-10 pl-9 text-[14px]"
-                  aria-label="Search mods"
+                  aria-label={tr("Search mods")}
                 />
               </div>
-              <button className="btn btn-primary h-10 px-4">Search</button>
+              <button className="btn btn-primary h-10 px-4">{tr("Search")}</button>
             </form>
             <div className="mt-4 space-y-1.5">
               {EDITIONS.map((e) => (
@@ -121,22 +117,15 @@ export function Home() {
               ))}
             </div>
           </div>
-          <img
-            src="./planet.webp"
-            alt=""
-            width={240}
-            height={240}
-            className="hidden md:block shrink-0 drop-shadow-[0_20px_60px_rgba(129,82,212,0.35)]"
-          />
         </div>
 
         {stats.data && (
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 border-t border-line pt-5">
             {(
               [
-                ["Projects on Modrinth", stats.data.projects],
-                ["Authors", stats.data.authors],
-                ["Versions published", stats.data.versions],
+                [tr("Projects on Modrinth"), stats.data.projects],
+                [tr("Authors"), stats.data.authors],
+                [tr("Versions published"), stats.data.versions],
               ] as const
             ).map(([label, value]) => (
               <div key={label}>
@@ -144,30 +133,28 @@ export function Home() {
                 <dt className="text-[12px] text-muted">{label}</dt>
               </div>
             ))}
-            <p className="self-end text-[11px] text-faint">Live from the Modrinth API</p>
+            <p className="self-end text-[11px] text-faint">{tr("Live from the Modrinth API")}</p>
           </dl>
         )}
       </section>
 
       <section className="panel flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
-          <h2 className="text-[15px] font-semibold">Neptune Launcher for Windows</h2>
+          <h2 className="text-[15px] font-semibold">{tr("Neptune Launcher for Windows")}</h2>
           <p className="mt-1 max-w-xl text-[13px] text-muted">
-            Install mods from here in one click, run Fabric, Quilt, Forge and NeoForge instances, and sign in with Microsoft.
-          </p>
+            {tr("Install mods from here in one click, run Fabric, Quilt, Forge and NeoForge instances, and sign in with Microsoft.")}</p>
         </div>
         <Link to="/download" className="btn btn-primary">
-          <Download size={14} /> Get the launcher
-        </Link>
+          <Download size={14} /> {" "}{tr("Get the launcher")}</Link>
       </section>
 
       <NeptuneShelf />
 
       <div className="grid gap-10 lg:grid-cols-2">
-        <Shelf title="Most downloaded mods" type="mods" sort="downloads" />
-        <Shelf title="Recently updated modpacks" type="modpacks" sort="updated" />
-        <Shelf title="Popular shaders" type="shaders" sort="downloads" />
-        <Shelf title="Popular Bedrock add-ons" type="bedrock-addons" sort="downloads" />
+        <Shelf title={tr("Most downloaded mods")} type="mods" sort="downloads" />
+        <Shelf title={tr("Recently updated modpacks")} type="modpacks" sort="updated" />
+        <Shelf title={tr("Popular shaders")} type="shaders" sort="downloads" />
+        <Shelf title={tr("Popular Bedrock add-ons")} type="bedrock-addons" sort="downloads" />
       </div>
     </div>
   );
