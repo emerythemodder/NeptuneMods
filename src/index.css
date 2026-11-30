@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The launcher's source lives in this repo too; keep its classes out of the website's CSS. */
+@source not "../launcher";
 
 /* ═════════════ Windows 7 Aero over a photographic ocean ═════════════ */
 

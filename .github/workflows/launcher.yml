@@ -1,0 +1,118 @@
+name: Build the launcher
+
+# Push a tag like launcher-v0.3.2 to build, sign and publish a release.
+# "Run workflow" builds an installer without publishing it (it's kept with the run).
+on:
+  push:
+    tags: ["launcher-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: launcher
+    env:
+      # Empty until SignPath approves the project (see launcher/CODE_SIGNING.md); until then
+      # the signing steps are skipped and the installer is published unsigned.
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: launcher/package-lock.json
+
+      - name: Use the tag as the version
+        id: version
+        if: startsWith(github.ref, 'refs/tags/launcher-v')
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#launcher-v}"
+          npm version "$version" --no-git-tag-version --allow-same-version
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:ui
+
+      # 1. The app, unpacked, so its own exe can be signed before it goes into the installer.
+      - name: Package the app
+        run: npx electron-builder --win --dir --publish never
+
+      - name: Upload the app for signing
+        id: unpacked
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-app
+          path: launcher/release/win-unpacked
+
+      - name: Sign the app
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: neptune-launcher
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: unpacked
+          github-artifact-id: ${{ steps.unpacked.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: launcher/release/win-unpacked
+
+      # 2. The installer, wrapped around the (signed) app.
+      - name: Build the installer
+        run: npx electron-builder --win nsis --prepackaged release/win-unpacked --publish never
+
+      - name: Upload the installer for signing
+        id: installer
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: launcher/release/Neptune-Launcher-Setup.exe
+
+      - name: Sign the installer
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: neptune-launcher
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.installer.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: launcher/release/signed
+
+      - name: Pick the installer to publish
+        shell: bash
+        run: |
+          mkdir -p out
+          if [ -f release/signed/Neptune-Launcher-Setup.exe ]; then
+            cp release/signed/Neptune-Launcher-Setup.exe out/
+          else
+            cp release/Neptune-Launcher-Setup.exe out/
+          fi
+
+      - name: Keep the installer with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: Neptune-Launcher-Setup
+          path: launcher/out/Neptune-Launcher-Setup.exe
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/launcher-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Neptune ${{ steps.version.outputs.version }}
+          body: Download **Neptune-Launcher-Setup.exe** below, or get it from https://neptunemc.com/#/download.
+          files: launcher/out/Neptune-Launcher-Setup.exe

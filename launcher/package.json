@@ -1,0 +1,66 @@
+{
+  "name": "neptune-launcher",
+  "productName": "Neptune Launcher",
+  "version": "0.1.0",
+  "description": "Minecraft launcher with Neptune, Modrinth and CurseForge built in",
+  "type": "module",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "dev": "vite build && electron .",
+    "build:ui": "tsc -b && vite build",
+    "start": "electron .",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "dist": "npm run build:ui && electron-builder --win",
+    "dev:offline": "vite build && electron . --dev-offline"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.18",
+    "dompurify": "^3.4.17",
+    "lucide-react": "^1.62.0",
+    "marked": "^18.1.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "electron": "^45.1.0",
+    "electron-builder": "^26.18.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.5"
+  },
+  "build": {
+    "appId": "com.neptunemc.launcher",
+    "productName": "Neptune Launcher",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**",
+      "dist/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Neptune Launcher",
+      "artifactName": "Neptune-Launcher-Setup.exe"
+    },
+    "fileAssociations": [
+      {
+        "ext": "neptunepack",
+        "name": "Neptune Modpack",
+        "description": "Neptune modpack",
+        "role": "Viewer"
+      }
+    ]
+  }
+}

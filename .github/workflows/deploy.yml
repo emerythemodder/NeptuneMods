@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # The launcher has its own workflow (launcher.yml); changes only there don't touch the site.
+    paths-ignore: ["launcher/**", ".github/workflows/launcher.yml"]
   workflow_dispatch:
   # Refresh download counts and new releases for Neptune projects.
   schedule:
