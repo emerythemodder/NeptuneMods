@@ -47,6 +47,8 @@ export interface SearchParams {
   category: string;
   sort: SortKey;
   page: number;
+  /** Bedrock only: just packs made for the Vibrant Visuals graphics mode. */
+  vibrant?: boolean;
 }
 
 export interface SourceResult {

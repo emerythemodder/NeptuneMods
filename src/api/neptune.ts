@@ -101,6 +101,9 @@ function score(r: RegistryProject, q: string): number {
 
 const time = (s: string) => new Date(s).getTime() || 0;
 
+/** Packs made for Bedrock's Vibrant Visuals graphics say so in their name, summary or tags. */
+const VIBRANT = /vibrant[\s-]*visuals/i;
+
 export async function searchNeptune(p: SearchParams, limit: number): Promise<SourceResult> {
   const q = p.query.trim().toLowerCase();
   let list = (await loadRegistry()).filter(
@@ -109,6 +112,7 @@ export async function searchNeptune(p: SearchParams, limit: number): Promise<Sou
       (!p.gameVersion || r.gameVersions.includes(p.gameVersion)) &&
       (!p.loader || r.loaders.includes(p.loader)) &&
       (!p.category || r.categories.includes(p.category)) &&
+      (!p.vibrant || VIBRANT.test(`${r.title} ${r.summary} ${r.categories.join(" ")}`)) &&
       (!q || score(r, q) > 0),
   );
   const by: Record<SearchParams["sort"], (a: RegistryProject, b: RegistryProject) => number> = {

@@ -591,6 +591,8 @@ export const RU: Record<string, string> = {
   "· up to 3": "· до 3",
 
   // Uploads, review and project tabs
+  "Graphics": "Графика",
+  "Only packs made for Bedrock's Vibrant Visuals graphics.": "Только наборы, созданные для режима графики Vibrant Visuals в Bedrock.",
   "The launcher runs on Windows PCs, not phones. Open this page on your computer to download it.": "Лаунчер работает на компьютерах с Windows, а не на телефонах. Откройте эту страницу на компьютере, чтобы скачать его.",
   "Send this page to my computer": "Отправить эту страницу на компьютер",
   "Bubbles": "Пузыри",

@@ -1,10 +1,11 @@
-import { LayoutGrid, List, SearchX, SlidersHorizontal } from "lucide-react";
+import { LayoutGrid, List, SearchX, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { getCurseForgeCategories } from "../api/curseforge";
 import { getModrinthCategories } from "../api/modrinth";
 import { getNeptuneCategories } from "../api/neptune";
 import { SOURCE_LABELS, gameVersionsFor, searchAll, sourcesFor, type SourceFilter } from "../api/search";
 import type { ContentType, SearchParams, SortKey, Source, SourceResult } from "../api/types";
+import { Pill } from "../components/form";
 import { ProjectResults, ResultsSkeleton } from "../components/ProjectList";
 import { Empty, Notice, Select } from "../components/ui";
 import { CONTENT, SORTS, labelize, loaderLabel } from "../lib/content";
@@ -22,6 +23,9 @@ function FilterGroup({ title, children }: { title: string; children: ReactNode }
     </div>
   );
 }
+
+/** Bedrock types where a pack can be made for the Vibrant Visuals graphics mode. */
+const VIBRANT_TYPES: ContentType[] = ["bedrock-texturepacks", "bedrock-addons"];
 
 function sourceSummary(name: string, r?: SourceResult) {
   if (!r || r.skipped || r.error) return null;
@@ -50,6 +54,7 @@ export function Browse({ type }: { type: ContentType }) {
     category: source === "all" ? "" : (query.get("c") ?? ""),
     sort: (SORTS.some((s) => s.value === query.get("s")) ? query.get("s") : defaultSort(query.get("q"))) as SortKey,
     page: Math.max(1, Number(query.get("page")) || 1),
+    vibrant: VIBRANT_TYPES.includes(type) && query.get("vv") === "1",
   };
 
   const key = `${type}|${source}|${JSON.stringify(params)}`;
@@ -78,7 +83,7 @@ export function Browse({ type }: { type: ContentType }) {
     navigate(`/browse/${type}`, next);
   };
 
-  const active = params.gameVersion || params.loader || params.category;
+  const active = params.gameVersion || params.loader || params.category || params.vibrant;
   const data = results.data;
   const perSource: [Source, SourceResult | undefined][] = [
     ["neptune", data?.neptune],
@@ -99,6 +104,14 @@ export function Browse({ type }: { type: ContentType }) {
 
   const filters = (
     <div className="space-y-6">
+      {VIBRANT_TYPES.includes(type) && (
+        <FilterGroup title={tr("Graphics")}>
+          <Pill on={!!params.vibrant} onClick={() => set({ vv: params.vibrant ? undefined : "1" })}>
+            <Sparkles size={12} /> Vibrant Visuals
+          </Pill>
+          <p className="text-[12px] text-faint">{tr("Only packs made for Bedrock's Vibrant Visuals graphics.")}</p>
+        </FilterGroup>
+      )}
       {sourceOptions.length > 2 && (
         <FilterGroup title={tr("Source")}>
           <div className={`seg grid w-full ${sourceOptions.length === 4 ? "grid-cols-2" : "grid-cols-3"}`}>
@@ -170,7 +183,7 @@ export function Browse({ type }: { type: ContentType }) {
       </FilterGroup>
 
       {active && (
-        <button className="btn w-full" onClick={() => set({ v: undefined, l: undefined, c: undefined })}>
+        <button className="btn w-full" onClick={() => set({ v: undefined, l: undefined, c: undefined, vv: undefined })}>
           {tr("Clear filters")}</button>
       )}
     </div>

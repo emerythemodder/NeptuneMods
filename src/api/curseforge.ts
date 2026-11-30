@@ -106,7 +106,9 @@ export async function searchCurseForge(p: SearchParams, limit: number): Promise<
     sortOrder: "desc",
     pageSize: String(limit),
   });
-  if (p.query) qs.set("searchFilter", p.query);
+  // CurseForge has no Vibrant Visuals tag, but searching for the phrase finds the packs made for it.
+  const text = [p.query, p.vibrant ? "vibrant visuals" : ""].filter(Boolean).join(" ");
+  if (text) qs.set("searchFilter", text);
   if (p.gameVersion) qs.set("gameVersion", p.gameVersion);
   if (p.category) qs.set("categoryId", p.category);
   if (p.loader) {
