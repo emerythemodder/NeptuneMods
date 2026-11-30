@@ -210,7 +210,7 @@ export function Browse({ type }: { type: ContentType }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-        <aside className={`${showFilters ? "block" : "hidden"} lg:block`}>
+        <aside className={`filters-pane ${showFilters ? "block" : "hidden"} lg:block`}>
           <div className="lg:sticky lg:top-32">{filters}</div>
         </aside>
 

@@ -75,22 +75,25 @@ export function ProjectRow({ p }: { p: Project }) {
   );
 }
 
+/** Grid tile. On phones two fit side by side, so the icon sits above the title and tags are left out. */
 export function ProjectCard({ p }: { p: Project }) {
   return (
-    <Link to={projectPath(p)} className="group panel flex flex-col gap-3 p-4 hover:border-line-strong transition-colors">
-      <div className="flex gap-3">
+    <Link to={projectPath(p)} className="group panel flex min-w-0 flex-col gap-2 p-3 transition-colors hover:border-line-strong sm:gap-3 sm:p-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
         <ProjectIcon src={p.icon} alt="" size={44} />
         <div className="min-w-0">
-          <h3 className="truncate font-semibold text-fg group-hover:text-accent transition-colors">{p.title}</h3>
-          <div className="flex items-center gap-2 text-[12px] text-muted">
-            <span className="truncate">{tr("by")}{" "}{p.author}</span>
+          <h3 className="line-clamp-2 break-words font-semibold leading-snug text-fg transition-colors group-hover:text-accent sm:line-clamp-1">{p.title}</h3>
+          <div className="flex flex-wrap items-center gap-x-2 text-[12px] text-muted">
+            <span className="min-w-0 max-w-full truncate">{tr("by")}{" "}{p.author}</span>
             <SourceTag source={p.source} />
           </div>
         </div>
       </div>
-      <p className="text-[13px] text-muted line-clamp-2 flex-1">{p.summary}</p>
-      <Tags p={p} max={2} />
-      <div className="border-t border-line pt-2.5">
+      <p className="line-clamp-3 flex-1 text-[12px] text-muted sm:line-clamp-2 sm:text-[13px]">{p.summary}</p>
+      <div className="hidden sm:block">
+        <Tags p={p} max={2} />
+      </div>
+      <div className="border-t border-line pt-2 sm:pt-2.5">
         <Meta p={p} />
       </div>
     </Link>
@@ -100,7 +103,7 @@ export function ProjectCard({ p }: { p: Project }) {
 export function ProjectResults({ projects, layout }: { projects: Project[]; layout: "list" | "grid" }) {
   if (layout === "grid") {
     return (
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-3">
         {projects.map((p) => (
           <ProjectCard key={`${p.source}:${p.id}`} p={p} />
         ))}

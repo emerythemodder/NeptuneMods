@@ -379,8 +379,11 @@
     padding: 0 11px;
     border-radius: 999px;
     border: 1px solid var(--line-strong);
-    color: var(--muted);
-    background: var(--gloss-soft), var(--surface-2);
+    color: var(--text);
+    /* darker glass than surface-2, so pills stay readable straight on the bright photo */
+    background: var(--gloss-soft), var(--surface);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4);
+    backdrop-filter: blur(10px) saturate(1.4);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
     text-shadow: none;
     transition: background-color 0.15s, border-color 0.15s, box-shadow 0.2s, color 0.15s;
@@ -587,6 +590,19 @@
     .switch { width: 46px; height: 26px; }
     .switch::after { width: 20px; height: 20px; }
     .switch[aria-checked="true"]::after { transform: translateX(20px); }
+  }
+}
+
+/* Below the desktop layout the Browse filters open over the photo, so they get a glass card to sit on. */
+@media (max-width: 1023px) {
+  .filters-pane {
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--card-edge);
+    background: var(--sheen), var(--surface);
+    -webkit-backdrop-filter: blur(14px) saturate(1.45);
+    backdrop-filter: blur(14px) saturate(1.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px rgba(0, 25, 60, 0.18);
   }
 }
 
