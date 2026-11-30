@@ -1,12 +1,13 @@
-import { Box, ChevronDown, CircleAlert } from "lucide-react";
+import { Box, ChevronDown, CircleAlert, CircleCheck, Clock, CircleX } from "lucide-react";
 import { useState, type ReactNode, type SelectHTMLAttributes } from "react";
 import type { Source } from "../api/types";
+import { tr } from "../lib/i18n";
 
 export function ProjectIcon({ src, alt, size = 48 }: { src: string | null; alt: string; size?: number }) {
   const [broken, setBroken] = useState(false);
   return (
     <div
-      className="shrink-0 overflow-hidden rounded-md border border-line bg-surface-2 flex items-center justify-center"
+      className="icon-gloss shrink-0 overflow-hidden rounded-[22%] border border-line bg-surface-2 flex items-center justify-center"
       style={{ width: size, height: size }}
     >
       {src && !broken ? (
@@ -37,16 +38,18 @@ export function SourceTag({ source }: { source: Source }) {
 export function Select({ children, className = "", ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <div className={`relative ${className}`}>
-      <select {...rest} className="input appearance-none pr-7 cursor-pointer">
+      <select {...rest} className="input appearance-none cursor-pointer">
         {children}
       </select>
-      <ChevronDown size={14} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-faint" />
+      <span className="btn btn-icon pointer-events-none absolute right-[3px] top-1/2 h-[22px] w-[22px] -translate-y-1/2" aria-hidden>
+        <ChevronDown size={12} />
+      </span>
     </div>
   );
 }
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded bg-surface-2 ${className}`} />;
+  return <div className={`skeleton rounded-lg ${className}`} />;
 }
 
 export function Empty({ title, children, icon }: { title: string; children?: ReactNode; icon?: ReactNode }) {
@@ -59,15 +62,48 @@ export function Empty({ title, children, icon }: { title: string; children?: Rea
   );
 }
 
-export function Notice({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "error" }) {
+export function Notice({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "error" | "ok" }) {
   return (
-    <div
-      className={`flex items-start gap-2 rounded-md border px-3 py-2 text-[13px] ${
-        tone === "error" ? "border-red-500/30 bg-red-500/5 text-red-400" : "border-line bg-surface-2 text-muted"
-      }`}
-    >
-      <CircleAlert size={14} className="mt-0.5 shrink-0" />
-      <div>{children}</div>
+    <div className={`notice ${tone === "error" ? "notice-error" : tone === "ok" ? "notice-ok" : ""}`} role={tone === "error" ? "alert" : undefined}>
+      {tone === "ok" ? <CircleCheck size={14} className="mt-0.5 shrink-0" /> : <CircleAlert size={14} className="mt-0.5 shrink-0" />}
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+/** A glass tab strip. Each tab is a button with aria-selected. */
+export function Tabs<T extends string>({ value, options, onChange, label }: { value: T; options: [T, ReactNode][]; onChange: (v: T) => void; label?: string }) {
+  return (
+    <div className="tabs" role="tablist" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button key={v} type="button" role="tab" aria-selected={value === v} onClick={() => onChange(v)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function StatusBadge({ status }: { status: "pending" | "approved" | "rejected" }) {
+  const [icon, label] =
+    status === "approved"
+      ? [<CircleCheck size={11} />, tr("Live")]
+      : status === "rejected"
+        ? [<CircleX size={11} />, tr("Changes needed")]
+        : [<Clock size={11} />, tr("Waiting for review")];
+  return (
+    <span className={`badge badge-${status}`}>
+      {icon}
+      {label}
+    </span>
+  );
+}
+
+export function ProgressBar({ value, label }: { value: number; label?: string }) {
+  const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
+  return (
+    <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={label}>
+      <span style={{ width: `${Math.max(pct, 4)}%` }} />
     </div>
   );
 }

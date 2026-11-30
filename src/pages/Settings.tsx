@@ -2,7 +2,7 @@ import { Check, Download, Trash2, Upload } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import type { SourceFilter } from "../api/search";
 import { Notice, PageHeader, Select } from "../components/ui";
-import { ACCENTS } from "../lib/appearance";
+import { ACCENTS, accentHex, swatchColor } from "../lib/appearance";
 import { accountsEnabled, deleteAccount, signInMethods, signOut, useAuth } from "../lib/auth";
 import { Link } from "../lib/router";
 import { collectionsStore, profileStore, settingsStore, type Theme } from "../lib/store";
@@ -71,12 +71,12 @@ export function SettingsPage() {
       <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">{tr("Appearance")}</h2>
       <div className="panel mb-8">
         <Row title={tr("Theme")}>
-          <div className="inline-flex rounded-md border border-line bg-surface p-0.5">
+          <div className="seg">
             {(["dark", "light", "system"] as Theme[]).map((t) => (
               <button
                 key={t}
                 onClick={() => set({ theme: t })}
-                className={`rounded px-3 py-1 text-[12px] font-medium capitalize ${settings.theme === t ? "bg-surface-2 text-fg shadow-sm" : "text-muted hover:text-fg"}`}
+                aria-pressed={settings.theme === t}
               >
                 {tr(t === "dark" ? "Dark" : t === "light" ? "Light" : "System")}
               </button>
@@ -84,12 +84,12 @@ export function SettingsPage() {
           </div>
         </Row>
         <Row title={tr("Language")}>
-          <div className="inline-flex rounded-md border border-line bg-surface p-0.5">
+          <div className="seg">
             {LANGS.map((l) => (
               <button
                 key={l.value}
                 onClick={() => setLang(l.value)}
-                className={`rounded px-3 py-1 text-[12px] font-medium ${langPref() === l.value ? "bg-surface-2 text-fg shadow-sm" : "text-muted hover:text-fg"}`}
+                aria-pressed={langPref() === l.value}
               >
                 {l.value === "auto" ? tr("Auto") : l.label}
               </button>
@@ -104,13 +104,13 @@ export function SettingsPage() {
                 title={a.name}
                 aria-label={a.name}
                 onClick={() => set({ accent: a.value })}
-                className="flex h-6 w-6 items-center justify-center rounded-full"
-                style={{ background: a.value }}
+                className="swatch h-6 w-6"
+                style={{ backgroundColor: swatchColor(a.value) }}
               >
                 {settings.accent.toLowerCase() === a.value && <Check size={12} color="#fff" strokeWidth={3} />}
               </button>
             ))}
-            <input type="color" value={settings.accent} onChange={(e) => set({ accent: e.target.value })} className="h-6 w-8 cursor-pointer rounded border border-line bg-surface" aria-label={tr("Custom accent")} />
+            <input type="color" value={accentHex(settings.accent)} onChange={(e) => set({ accent: e.target.value })} className="h-6 w-6" aria-label={tr("Custom accent")} />
           </div>
         </Row>
         <Row title={tr("Results layout")}>

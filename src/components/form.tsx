@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export function Section({ id, title, hint, children }: { id: string; title: string; hint?: string; children: ReactNode }) {
+export function Section({ id, title, hint, children }: { id: string; title: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} className="panel scroll-mt-32 p-5">
       <h2 className="text-[15px] font-semibold">{title}</h2>
@@ -20,17 +20,23 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   );
 }
 
-export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
+/** A row of glossy pills where exactly one is chosen. */
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: [T, ReactNode][];
+  onChange: (v: T) => void;
+  label?: string;
+}) {
   return (
-    <div className="inline-flex rounded-md border border-line bg-surface p-0.5">
-      {options.map(([v, label]) => (
-        <button
-          key={v}
-          type="button"
-          onClick={() => onChange(v)}
-          className={`rounded px-3 py-1 text-[12px] font-medium ${value === v ? "bg-surface-2 text-fg shadow-sm" : "text-muted hover:text-fg"}`}
-        >
-          {label}
+    <div className="seg" role="group" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}>
+          {text}
         </button>
       ))}
     </div>
@@ -41,15 +47,20 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
   return (
     <label className="flex cursor-pointer items-center justify-between gap-3 text-[13px]">
       <span>{label}</span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={`relative h-5 w-9 rounded-full transition-colors ${checked ? "bg-accent" : "bg-line-strong"}`}
-      >
-        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${checked ? "left-[18px]" : "left-0.5"}`} />
-      </button>
+      <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="switch" />
     </label>
   );
+}
+
+/** An on/off pill, for picking several things from a list. */
+export function Pill({ on, onClick, children, disabled }: { on: boolean; onClick: () => void; children: ReactNode; disabled?: boolean }) {
+  return (
+    <button type="button" className="pill" aria-pressed={on} onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  );
+}
+
+export function toggleIn(list: string[], v: string, max = Infinity) {
+  return list.includes(v) ? list.filter((x) => x !== v) : list.length < max ? [...list, v] : list;
 }

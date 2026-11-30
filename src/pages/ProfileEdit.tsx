@@ -5,7 +5,7 @@ import { getModrinthUser } from "../api/modrinth";
 import { ProfileHeader, curseforgeProfileUrl } from "../components/ProfileHeader";
 import { SavedTile } from "../components/ProjectList";
 import { Notice, PageHeader } from "../components/ui";
-import { ACCENTS, BANNER_GRADIENTS } from "../lib/appearance";
+import { ACCENTS, BANNER_GRADIENTS, accentHex, swatchColor } from "../lib/appearance";
 import { isHttpUrl, resizeImage } from "../lib/image";
 import { Link, useRoute } from "../lib/router";
 import { DEFAULT_PROFILE, profileStore, settingsStore, type AvatarKind, type BannerKind, type Profile } from "../lib/store";
@@ -197,7 +197,7 @@ export function ProfileEdit() {
                     title={g.name}
                     aria-label={g.name}
                     onClick={() => update((p) => ({ banner: { ...p.banner, gradient: id } }))}
-                    className={`h-10 rounded-md border-2 ${profile.banner.gradient === id ? "border-accent" : "border-transparent"}`}
+                    className={`icon-gloss h-10 rounded-xl border-2 ${profile.banner.gradient === id ? "border-accent" : "border-transparent"}`}
                     style={{ background: g.css }}
                   />
                 ))}
@@ -208,7 +208,7 @@ export function ProfileEdit() {
                 type="color"
                 value={profile.banner.color}
                 onChange={(e) => update((p) => ({ banner: { ...p.banner, color: e.target.value } }))}
-                className="h-9 w-20 cursor-pointer rounded-md border border-line bg-surface"
+                className="h-9 w-9"
               />
             )}
             {profile.banner.kind === "image" && (
@@ -228,8 +228,8 @@ export function ProfileEdit() {
                   title={a.name}
                   aria-label={a.name}
                   onClick={() => settingsStore.set((s) => ({ ...s, accent: a.value }))}
-                  className="flex h-8 w-8 items-center justify-center rounded-full"
-                  style={{ background: a.value }}
+                  className="swatch h-8 w-8"
+                  style={{ backgroundColor: swatchColor(a.value) }}
                 >
                   {settings.accent.toLowerCase() === a.value && <Check size={14} color="#fff" strokeWidth={3} />}
                 </button>
@@ -237,9 +237,9 @@ export function ProfileEdit() {
               <label className="ml-1 flex items-center gap-2 text-[12px] text-muted">
                 {tr("Custom")}<input
                   type="color"
-                  value={settings.accent}
+                  value={accentHex(settings.accent)}
                   onChange={(e) => settingsStore.set((s) => ({ ...s, accent: e.target.value }))}
-                  className="h-8 w-12 cursor-pointer rounded-md border border-line bg-surface"
+                  className="h-8 w-8"
                 />
               </label>
             </div>

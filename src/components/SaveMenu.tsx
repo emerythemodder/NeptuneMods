@@ -69,7 +69,7 @@ export function SaveMenu({ project }: { project: Project }) {
         {savedIn.length ? tr("Saved") : tr("Save")}
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-2 w-64 panel p-2 shadow-xl shadow-black/20">
+        <div className="absolute right-0 top-full z-30 mt-2 w-64 panel menu p-2 shadow-xl shadow-black/20">
           <p className="px-1.5 pb-1.5 text-[12px] font-medium text-muted">{tr("Save to collection")}</p>
           {list.length === 0 && <p className="px-1.5 pb-2 text-[12px] text-faint">{tr("No collections yet.")}</p>}
           <div className="max-h-56 overflow-y-auto">
@@ -79,9 +79,9 @@ export function SaveMenu({ project }: { project: Project }) {
                 <button
                   key={c.id}
                   onClick={() => toggle(c.id)}
-                  className="flex w-full items-center gap-2 rounded px-1.5 py-1.5 text-left text-[13px] hover:bg-surface-2"
+                  className="menu-item gap-2 px-1.5"
                 >
-                  <span className={`flex h-4 w-4 items-center justify-center rounded border ${on ? "border-accent bg-accent text-accent-fg" : "border-line-strong"}`}>
+                  <span className="check" data-on={on || undefined}>
                     {on && <Check size={11} strokeWidth={3} />}
                   </span>
                   <span className="truncate flex-1">{c.name}</span>

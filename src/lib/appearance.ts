@@ -1,8 +1,11 @@
 import { settingsStore, type Settings } from "./store";
 import { tr } from "./i18n";
 
+/** The default accent. It's stored as purple but the Aero theme shows it as Windows 7 blue (--aero-blue in index.css). */
+export const DEFAULT_ACCENT = "#8152d4";
+
 export const ACCENTS = [
-  { name: "Neptune", value: "#8152d4" },
+  { name: "Neptune", value: DEFAULT_ACCENT },
   { name: tr("Lavender"), value: "#a58fd0" },
   { name: tr("Blue"), value: "#3b82f6" },
   { name: tr("Teal"), value: "#14b8a6" },
@@ -24,6 +27,15 @@ export const BANNER_GRADIENTS: Record<string, { name: string; css: string }> = {
   sand: { name: tr("Desert"), css: "linear-gradient(135deg, #a8875a 0%, #cfae7c 55%, #e7d3a6 100%)" },
   mono: { name: tr("Graphite"), css: "linear-gradient(135deg, #18191c 0%, #2b2d31 100%)" },
 };
+
+/** A swatch shows the colour you actually get, so the default one is blue. */
+export const swatchColor = (value: string) => (value.toLowerCase() === DEFAULT_ACCENT ? "var(--aero-blue)" : value);
+
+/** The same for colour pickers, which only take hex values. */
+export function accentHex(value: string): string {
+  if (value.toLowerCase() !== DEFAULT_ACCENT) return value;
+  return document.documentElement.dataset.theme === "light" ? "#2b7cd3" : "#4aa8ff";
+}
 
 function resolveTheme(t: Settings["theme"]): "dark" | "light" {
   if (t === "system") return matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";

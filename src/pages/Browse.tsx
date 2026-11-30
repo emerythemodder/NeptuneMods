@@ -101,14 +101,13 @@ export function Browse({ type }: { type: ContentType }) {
     <div className="space-y-6">
       {sourceOptions.length > 2 && (
         <FilterGroup title={tr("Source")}>
-          <div className={`grid ${sourceOptions.length === 4 ? "grid-cols-2" : "grid-cols-3"} gap-0.5 rounded-md border border-line bg-surface p-0.5`}>
+          <div className={`seg grid w-full ${sourceOptions.length === 4 ? "grid-cols-2" : "grid-cols-3"}`}>
             {sourceOptions.map((s) => (
               <button
                 key={s.value}
                 onClick={() => set({ src: s.value, c: undefined })}
-                className={`rounded px-1.5 py-1 text-[12px] font-medium transition-colors ${
-                  source === s.value ? "bg-surface-2 text-fg shadow-sm" : "text-muted hover:text-fg"
-                }`}
+                aria-pressed={source === s.value}
+                className="px-1.5"
               >
                 {s.label}
               </button>
@@ -145,9 +144,8 @@ export function Browse({ type }: { type: ContentType }) {
               <button
                 key={l || "any"}
                 onClick={() => set({ l: l || undefined })}
-                className={`h-7 rounded-md border px-2.5 text-[12px] transition-colors ${
-                  params.loader === l ? "border-accent bg-accent-soft text-fg" : "border-line bg-surface text-muted hover:text-fg"
-                }`}
+                className="pill"
+                aria-pressed={params.loader === l}
               >
                 {l ? loaderLabel(l) : tr("Any")}
               </button>
@@ -195,12 +193,12 @@ export function Browse({ type }: { type: ContentType }) {
           <button className="btn lg:hidden" onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters}>
             <SlidersHorizontal size={14} /> {" "}{tr("Filters")}{active ? " •" : ""}
           </button>
-          <div className="flex rounded-md border border-line bg-surface p-0.5">
+          <div className="seg">
             {(["list", "grid"] as const).map((l) => (
               <button
                 key={l}
                 onClick={() => settingsStore.set((s) => ({ ...s, layout: l }))}
-                className={`rounded p-1.5 ${settings.layout === l ? "bg-surface-2 text-fg" : "text-faint hover:text-fg"}`}
+                className="px-2 py-1"
                 aria-label={tr("{a} view", { a: l })}
                 aria-pressed={settings.layout === l}
               >

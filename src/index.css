@@ -5,12 +5,26 @@
 :root {
   --accent-fg: #ffffff;
   --accent-soft: color-mix(in oklab, var(--accent) 22%, transparent);
+  /* Frutiger Aero gloss: bright upper half, a crisp horizon, a faint glow coming back up from the bottom */
+  --gloss: linear-gradient(rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.2) 46%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.2) 100%);
+  --gloss-soft: linear-gradient(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0) 51%);
+  /* Liquid accent orb, built from the accent so custom accent colours stay glossy */
+  --orb: linear-gradient(color-mix(in oklab, var(--accent) 84%, #ffffff) 0%, color-mix(in oklab, var(--accent) 86%, #000000) 50%, color-mix(in oklab, var(--accent) 58%, #000000) 100%);
+  /* softer gloss for accent orbs, so white labels stay readable */
+  --orb-gloss: linear-gradient(rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 46%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, 0.14) 100%);
+  --orb-edge: color-mix(in oklab, var(--accent) 50%, #000000);
+  --orb-glow: color-mix(in oklab, var(--accent) 65%, transparent);
+  --lime: linear-gradient(#9ff07a 0%, #4cc834 52%, #2a9a1d 100%);
+  --lime-edge: #23701a;
+  --ruby: linear-gradient(#ffad97 0%, #e4573a 52%, #b8321c 100%);
+  --ruby-edge: #6d1a0e;
 }
 
 /* Dark (default): smoky Aero glass with frosted dark panes */
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --aero-blue: #4aa8ff;
   --accent: #4aa8ff;
   --bg: #06203f;
   --surface: rgba(8, 22, 44, 0.56);
@@ -50,11 +64,28 @@
   --track: linear-gradient(90deg, #0b1b30, #13243b 20%, #13243b 80%, #0b1b30);
   --thumb: linear-gradient(90deg, #4c5f7a 0%, #3e506a 45%, #2e3e57 46%, #354660 100%);
   --thumb-edge: rgba(0, 0, 0, 0.7);
+  --bubble: rgba(30, 70, 122, 0.58);
+  --bubble-hot: rgba(48, 118, 198, 0.66);
+  --bubble-edge: rgba(0, 12, 34, 0.78);
+  --bubble-ring: rgba(255, 255, 255, 0.26);
+  --bubble-glow: rgba(120, 205, 255, 0.4);
+  --well: rgba(0, 10, 26, 0.55);
+  --well-edge: rgba(150, 200, 255, 0.3);
+  --sheen: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 56px);
+  --info-bg: rgba(40, 120, 220, 0.2);
+  --info-edge: rgba(120, 190, 255, 0.5);
+  --error-bg: rgba(220, 60, 40, 0.22);
+  --error-edge: rgba(255, 130, 110, 0.55);
+  --error-text: #ffd6cd;
+  --ok-bg: rgba(60, 190, 60, 0.2);
+  --ok-edge: rgba(140, 235, 120, 0.55);
+  --ok-text: #d8ffd0;
 }
 
 /* Light: classic Windows 7 Explorer */
 :root[data-theme="light"] {
   color-scheme: light;
+  --aero-blue: #2b7cd3;
   --accent: #2b7cd3;
   --bg: #bcd8f2;
   --surface: rgba(255, 255, 255, 0.66);
@@ -94,11 +125,26 @@
   --track: linear-gradient(90deg, #e3e3e3, #f0f0f0 20%, #f0f0f0 80%, #e3e3e3);
   --thumb: linear-gradient(90deg, #f3f3f3 0%, #e8e8e8 45%, #d6d6d6 46%, #cbcbcb 100%);
   --thumb-edge: #979797;
+  --bubble: rgba(214, 234, 253, 0.82);
+  --bubble-hot: rgba(174, 219, 255, 0.92);
+  --bubble-edge: #6f9fd0;
+  --bubble-ring: rgba(255, 255, 255, 0.92);
+  --bubble-glow: rgba(110, 200, 255, 0.55);
+  --well: rgba(255, 255, 255, 0.72);
+  --well-edge: #9cbadc;
+  --sheen: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 56px);
+  --info-bg: rgba(225, 240, 255, 0.85);
+  --info-edge: #8ab8e6;
+  --error-bg: rgba(255, 232, 226, 0.9);
+  --error-edge: #e0907c;
+  --error-text: #8a1f0d;
+  --ok-bg: rgba(230, 250, 224, 0.9);
+  --ok-edge: #8ccf7c;
+  --ok-text: #1f5e14;
 }
 
-/* The default purple "Neptune" accent becomes Windows 7 blue; custom accents still apply */
-:root[style*="--accent: #8152d4"] { --accent: #4aa8ff !important; --accent-fg: #ffffff !important; }
-:root[data-theme="light"][style*="--accent: #8152d4"] { --accent: #2b7cd3 !important; }
+/* The default "Neptune" accent is Aero blue (its swatch shows blue too); custom accents still apply */
+:root[style*="--accent: #8152d4"] { --accent: var(--aero-blue) !important; --accent-fg: #ffffff !important; }
 
 @theme inline {
   --color-bg: var(--bg);
@@ -135,90 +181,361 @@
   ::-webkit-scrollbar { width: 15px; height: 15px; }
   ::-webkit-scrollbar-track { background: var(--track); }
   ::-webkit-scrollbar-corner { background: var(--track); }
-  ::-webkit-scrollbar-thumb { border: 1px solid var(--thumb-edge); border-radius: 3px; background: var(--thumb); box-shadow: inset 0 0 0 1px var(--btn-inner); }
+  ::-webkit-scrollbar-thumb { border: 1px solid var(--thumb-edge); border-radius: 8px; background: var(--thumb); box-shadow: inset 0 0 0 1px var(--btn-inner); }
   ::-webkit-scrollbar-thumb:horizontal { background: linear-gradient(180deg, #f3f3f3 0%, #e8e8e8 45%, #d6d6d6 46%, #cbcbcb 100%); }
   :root:not([data-theme="light"]) ::-webkit-scrollbar-thumb:horizontal { background: linear-gradient(180deg, #4c5f7a 0%, #3e506a 45%, #2e3e57 46%, #354660 100%); }
   ::-webkit-scrollbar-thumb:hover { border-color: var(--btn-hot-edge); background: var(--btn-hot); }
 }
 
 @layer components {
-  /* Windows 7 push button: split gloss face, 3px corners, blue hot-track */
+  /* ── Frutiger Aero bubble button: a glass pill with a glossy top and light pooling at the bottom ── */
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 h-8 px-4 rounded-full border text-fg text-[13px] font-semibold whitespace-nowrap transition;
+    @apply inline-flex items-center justify-center gap-1.5 border text-[13px] whitespace-nowrap select-none;
+    position: relative;
     height: 28px;
-    padding: 0 14px;
-    border-radius: 3px;
+    padding: 0 15px;
+    border-radius: 999px;
     font-weight: 400;
     color: var(--btn-text);
-    border-color: var(--btn-edge);
-    background: var(--btn-face);
-    box-shadow: inset 0 0 0 1px var(--btn-inner);
+    border-color: var(--bubble-edge);
+    background: var(--gloss), var(--bubble);
+    box-shadow: inset 0 0 0 1px var(--bubble-ring), inset 0 -5px 9px -4px var(--bubble-glow), 0 1px 3px rgba(0, 20, 50, 0.28);
+    -webkit-backdrop-filter: blur(8px) saturate(1.5);
+    backdrop-filter: blur(8px) saturate(1.5);
     text-shadow: none;
-    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.2s, transform 0.08s;
   }
-  .btn:hover { background: var(--btn-hot); border-color: var(--btn-hot-edge); box-shadow: inset 0 0 0 1px var(--btn-inner), 0 0 6px rgba(80, 170, 255, 0.45); }
-  .btn:active { background: var(--btn-down); border-color: #2c628b; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35); }
-  .btn:disabled { @apply opacity-40; box-shadow: none; }
+  .btn:hover { background: var(--gloss), var(--bubble-hot); border-color: var(--btn-hot-edge); box-shadow: inset 0 0 0 1px var(--bubble-ring), inset 0 -6px 10px -4px rgba(150, 225, 255, 0.7), 0 0 10px rgba(80, 180, 255, 0.55); }
+  .btn:active { transform: translateY(1px); background: linear-gradient(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.18)), var(--bubble-hot); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+  .btn:disabled { @apply opacity-40 pointer-events-none; box-shadow: none; }
 
-  /* Glossy blue command button (Install / Sign in) */
-  .btn-primary {
+  /* Liquid accent orb: Install / Sign in / Upload */
+  .btn-primary,
+  .btn-danger,
+  .btn-success {
     color: #ffffff;
     font-weight: 600;
-    border-color: #0b4a8f;
-    background: linear-gradient(#6bbcf7 0%, #3a96e8 49%, #1d76d2 50%, #3189e0 100%);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-    text-shadow: 0 1px 1px rgba(0, 40, 90, 0.6);
+    text-shadow: 0 1px 1px rgba(0, 30, 70, 0.6);
   }
-  .btn-primary:hover { border-color: #0b4a8f; background: linear-gradient(#8ccdfa 0%, #55a9f0 49%, #2b86df 50%, #45a0ee 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 0 10px rgba(60, 160, 255, 0.65); }
-  .btn-primary:active { background: linear-gradient(#2c7fd0 0%, #1f6fc4 49%, #135cb0 50%, #1e6cc0 100%); }
+  .btn-primary { border-color: var(--orb-edge); background: var(--orb-gloss), var(--orb); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34), inset 0 -6px 10px -4px rgba(190, 245, 255, 0.85), 0 1px 4px rgba(0, 40, 100, 0.4); }
+  .btn-primary:hover { border-color: var(--orb-edge); background: var(--orb-gloss), var(--orb); filter: brightness(1.12) saturate(1.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), inset 0 -7px 12px -4px rgba(200, 250, 255, 0.95), 0 0 14px var(--orb-glow); }
+  .btn-primary:active { background: linear-gradient(rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.2)), var(--orb); filter: none; }
+  /* Red glass, like the launcher's close button */
+  .btn-danger { border-color: var(--ruby-edge); background: var(--gloss), var(--ruby); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32), inset 0 -6px 10px -4px rgba(255, 210, 190, 0.8), 0 1px 4px rgba(90, 10, 0, 0.4); }
+  .btn-danger:hover { border-color: var(--ruby-edge); background: var(--gloss), var(--ruby); filter: brightness(1.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), inset 0 -7px 12px -4px rgba(255, 220, 200, 0.9), 0 0 14px rgba(255, 90, 50, 0.7); }
+  /* Lime glass */
+  .btn-success { border-color: var(--lime-edge); background: var(--gloss), var(--lime); text-shadow: 0 1px 1px rgba(10, 60, 0, 0.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34), inset 0 -6px 10px -4px rgba(220, 255, 190, 0.85), 0 1px 4px rgba(10, 60, 0, 0.4); }
+  .btn-success:hover { border-color: var(--lime-edge); background: var(--gloss), var(--lime); filter: brightness(1.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), inset 0 -7px 12px -4px rgba(230, 255, 200, 0.95), 0 0 14px rgba(110, 230, 70, 0.65); }
 
-  /* Toolbar button: flat until hot-tracked */
-  .btn-ghost { @apply text-muted; background: transparent; border-color: transparent; box-shadow: none; }
-  .btn-ghost:hover { @apply text-fg; background: var(--hot); border-color: var(--hot-edge); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
-  .btn-icon { @apply w-8 px-0; width: 28px; padding: 0; }
+  /* Toolbar button: clear until hot-tracked, then a glass bubble */
+  .btn-ghost { @apply text-muted; background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .btn-ghost:hover { @apply text-fg; background: var(--gloss-soft), var(--hot); border-color: var(--hot-edge); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 0 8px rgba(80, 180, 255, 0.3); }
+  .btn-icon { width: 28px; padding: 0; }
 
-  /* Windows 7 text box */
+  /* Sunken glass field */
   .input {
-    @apply h-8 w-full rounded-full border px-3.5 text-[13px] text-fg placeholder:text-faint transition;
+    @apply w-full border text-[13px] text-fg placeholder:text-faint;
     height: 28px;
-    border-radius: 3px;
-    padding: 0 8px;
-    background: var(--field);
+    border-radius: 999px;
+    padding: 0 12px;
+    background: linear-gradient(rgba(0, 0, 0, 0.07), rgba(0, 0, 0, 0) 45%), var(--field);
     border-color: var(--field-edge);
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.07);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2), 0 1px 0 rgba(255, 255, 255, 0.1);
     text-shadow: none;
+    transition: border-color 0.15s, box-shadow 0.2s;
   }
   .input::placeholder { font-style: italic; }
   .input:hover { border-color: var(--field-hot); }
-  .input:focus { @apply outline-none; border-color: var(--field-hot); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(61, 123, 173, 0.18); }
-  textarea.input { @apply h-auto py-2 leading-relaxed rounded-2xl; height: auto; border-radius: 3px; }
+  .input:focus { @apply outline-none; border-color: var(--field-hot); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 0 3px rgba(80, 170, 255, 0.22), 0 0 12px rgba(80, 170, 255, 0.35); }
+  .input:disabled { opacity: 0.5; }
+  textarea.input { @apply leading-relaxed; height: auto; padding: 7px 12px; border-radius: 12px; }
+  select.input { padding-right: 32px; }
+  select.input option { background: var(--bg); color: var(--text); }
 
   .label { @apply block text-[12px] font-semibold text-muted mb-1.5; }
 
-  /* Explorer-style container */
+  /* Frosted glass card with a sheen along the top */
   .panel {
-    @apply rounded-[22px] border;
-    border-radius: 5px;
+    @apply border;
+    border-radius: 12px;
     border-color: var(--card-edge);
-    background: var(--surface);
+    background: var(--sheen), var(--surface);
     -webkit-backdrop-filter: blur(14px) saturate(1.45);
     backdrop-filter: blur(14px) saturate(1.45);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px rgba(0, 25, 60, 0.18);
   }
-  a.panel:hover, button.panel:hover { background: var(--hot); border-color: var(--hot-edge); }
+  a.panel:hover, button.panel:hover { background: var(--gloss-soft), var(--hot); border-color: var(--hot-edge); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 14px rgba(80, 180, 255, 0.3), 0 6px 18px rgba(0, 25, 60, 0.18); }
 
   .chip {
-    @apply inline-flex items-center h-5 px-2.5 rounded-full text-[11px] font-semibold text-muted border whitespace-nowrap;
-    border-radius: 3px;
+    @apply inline-flex items-center h-5 px-2.5 border text-[11px] whitespace-nowrap;
+    border-radius: 999px;
     font-weight: 400;
     color: var(--text);
     border-color: var(--card-edge);
-    background: var(--surface);
+    background: var(--gloss-soft), var(--surface);
     -webkit-backdrop-filter: blur(10px) saturate(1.4);
     backdrop-filter: blur(10px) saturate(1.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  /* Segmented control: a sunken track holding glass pills; the chosen one is a lit accent orb */
+  .seg {
+    @apply inline-flex items-center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 16px;
+    border: 1px solid var(--well-edge);
+    background: var(--well);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .seg > button {
+    @apply inline-flex items-center justify-center gap-1.5 text-[12px] font-medium whitespace-nowrap;
+    min-height: 22px;
+    padding: 2px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    color: var(--muted);
+    text-shadow: none;
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.2s, color 0.15s;
+  }
+  .seg > button:hover { color: var(--text); background: var(--gloss-soft), var(--hot); border-color: var(--hot-edge); }
+  .seg > button[aria-pressed="true"],
+  .tabs > [aria-selected="true"],
+  .pill[aria-pressed="true"] {
+    color: #ffffff;
+    border-color: var(--orb-edge);
+    background: var(--orb-gloss), var(--orb);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), inset 0 -4px 8px -3px rgba(190, 245, 255, 0.8), 0 0 8px var(--orb-glow);
+    text-shadow: 0 1px 2px rgba(0, 25, 60, 0.75);
+  }
+
+  /* Pill toggles (loaders, game versions, categories) */
+  .pill {
+    @apply inline-flex items-center gap-1 text-[12px] whitespace-nowrap select-none;
+    height: 26px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+    background: var(--gloss-soft), var(--surface-2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    text-shadow: none;
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.2s, color 0.15s;
+  }
+  .pill:hover { color: var(--text); border-color: var(--btn-hot-edge); background: var(--gloss), var(--bubble-hot); box-shadow: 0 0 8px rgba(80, 180, 255, 0.4); }
+  .pill:disabled { opacity: 0.4; pointer-events: none; }
+
+  /* Tab strip: a floating glass capsule */
+  .tabs {
+    @apply flex items-center overflow-x-auto;
+    gap: 3px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--card-edge);
+    background: var(--sheen), var(--surface);
+    -webkit-backdrop-filter: blur(12px) saturate(1.45);
+    backdrop-filter: blur(12px) saturate(1.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px rgba(0, 25, 60, 0.18);
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs > * {
+    @apply inline-flex items-center whitespace-nowrap text-[13px];
+    gap: 6px;
+    padding: 4px 16px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    color: var(--muted);
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.2s, color 0.15s;
+  }
+  .tabs > *:hover { color: var(--text); background: var(--gloss-soft), var(--hot); border-color: var(--hot-edge); }
+  /* the chosen tab or pill stays a lit orb under the mouse */
+  .tabs > [aria-selected="true"]:hover,
+  .pill[aria-pressed="true"]:hover {
+    color: #ffffff;
+    border-color: var(--orb-edge);
+    background: var(--orb-gloss), var(--orb);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), inset 0 -4px 8px -3px rgba(200, 250, 255, 0.9), 0 0 12px var(--orb-glow);
+  }
+
+  /* Switch: sunken track, pearl knob, lime glass when on */
+  .switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    border: 1px solid var(--well-edge);
+    background: var(--well);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 28%, #ffffff 0 22%, rgba(255, 255, 255, 0) 62%), radial-gradient(circle at 50% 78%, #f2f8ff, #a9c9e8 72%, #7ea6d0);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 -1px 2px rgba(0, 40, 90, 0.3);
+    transition: transform 0.22s cubic-bezier(0.3, 1.5, 0.6, 1);
+  }
+  .switch[aria-checked="true"] { border-color: var(--lime-edge); background: var(--gloss), var(--lime); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), inset 0 -4px 6px -2px rgba(220, 255, 190, 0.8), 0 0 8px rgba(100, 220, 60, 0.45); }
+  .switch[aria-checked="true"]::after { transform: translateX(18px); }
+
+  /* Notification bars */
+  .notice {
+    @apply flex items-start gap-2 text-[13px];
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--info-edge);
+    color: var(--text);
+    background: var(--gloss-soft), var(--info-bg);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4);
+    backdrop-filter: blur(10px) saturate(1.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    text-shadow: none;
+  }
+  .notice-error { border-color: var(--error-edge); background: var(--gloss-soft), var(--error-bg); color: var(--error-text); }
+  .notice-ok { border-color: var(--ok-edge); background: var(--gloss-soft), var(--ok-bg); color: var(--ok-text); }
+
+  /* Status badges */
+  .badge {
+    @apply inline-flex items-center gap-1 text-[11px] font-semibold whitespace-nowrap;
+    height: 20px;
+    padding: 0 9px;
+    border-radius: 999px;
+    color: #ffffff;
+    border: 1px solid var(--orb-edge);
+    background: var(--orb-gloss), var(--orb);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+  }
+  .badge-pending { border-color: #8a5a00; background: var(--gloss), linear-gradient(#ffe08a, #f2a81d 52%, #c97d06); }
+  .badge-approved { border-color: var(--lime-edge); background: var(--gloss), var(--lime); }
+  .badge-rejected { border-color: var(--ruby-edge); background: var(--gloss), var(--ruby); }
+
+  /* Progress bar: lime liquid with a light sweep */
+  .progress {
+    position: relative;
+    height: 16px;
+    overflow: hidden;
+    border-radius: 999px;
+    border: 1px solid var(--well-edge);
+    background: var(--well);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+  .progress > span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--gloss), var(--lime);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+    transition: width 0.25s;
+  }
+  .progress > span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+    animation: progress-sweep 1.7s linear infinite;
+  }
+
+  /* Drop zone for files */
+  .dropzone {
+    @apply flex w-full cursor-pointer flex-col items-center justify-center gap-1 text-center text-[13px];
+    padding: 18px 14px;
+    border-radius: 14px;
+    border: 2px dashed var(--line-strong);
+    color: var(--muted);
+    background: var(--gloss-soft), var(--surface-2);
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.2s;
+  }
+  .dropzone:hover,
+  .dropzone[data-over] { border-color: var(--field-hot); color: var(--text); background: var(--gloss-soft), var(--hot); box-shadow: 0 0 14px rgba(80, 180, 255, 0.35); }
+
+  /* Dropdown menu */
+  /* nearly opaque: a blur nested inside the glass header can't blur the page behind it */
+  .menu { border-radius: 12px; padding: 4px; background: var(--sheen), var(--pane); }
+  .menu-item {
+    @apply flex w-full items-center gap-2.5 text-left text-[13px] text-muted;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+  }
+  .menu-item:hover { color: var(--text); background: var(--gloss-soft), var(--hot); border-color: var(--hot-edge); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+
+  /* Glossy marble swatches and checkboxes */
+  .swatch {
+    @apply inline-flex items-center justify-center rounded-full;
+    border: 1px solid rgba(0, 0, 0, 0.45);
+    background-image: radial-gradient(110% 80% at 50% -10%, rgba(255, 255, 255, 0.75) 0 36%, rgba(255, 255, 255, 0.1) 37%, rgba(255, 255, 255, 0) 60%), radial-gradient(circle at 50% 115%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: transform 0.15s, box-shadow 0.2s;
+  }
+  .swatch:hover { transform: scale(1.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 10px rgba(120, 200, 255, 0.6); }
+  .check {
+    @apply flex h-4 w-4 shrink-0 items-center justify-center;
+    border-radius: 5px;
+    border: 1px solid var(--field-edge);
+    background: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0) 60%), var(--field);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+  .check[data-on] { color: #ffffff; border-color: var(--orb-edge); background: var(--orb-gloss), var(--orb); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+
+  /* Gloss over project icons and banner tiles */
+  .icon-gloss { position: relative; }
+  .icon-gloss::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.06) 48%, rgba(255, 255, 255, 0) 50%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+
+  .skeleton {
+    background: linear-gradient(100deg, var(--surface-2) 30%, rgba(255, 255, 255, 0.16) 50%, var(--surface-2) 70%);
+    background-size: 220% 100%;
+    animation: skeleton-sweep 1.5s ease-in-out infinite;
   }
 
   .num { font-variant-numeric: tabular-nums; }
+}
+
+@keyframes progress-sweep { from { transform: translateX(-100%); } to { transform: translateX(240%); } }
+@keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -20% 0; } }
+
+@layer components {
+input[type="color"] {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  background: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 999px; box-shadow: inset 0 8px 8px -4px rgba(255, 255, 255, 0.6), inset 0 -4px 6px -3px rgba(255, 255, 255, 0.35); }
+input[type="color"]::-moz-color-swatch { border: 0; border-radius: 999px; box-shadow: inset 0 8px 8px -4px rgba(255, 255, 255, 0.6); }
+input[type="checkbox"],
+input[type="radio"] { accent-color: var(--accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress > span::after,
+  .skeleton { animation: none; }
 }
 
 /* ───────── Aero glass chrome: site header, launcher title bar & sidebar ───────── */
@@ -245,17 +562,24 @@ header.sticky nav a,
 header.sticky nav button,
 header.drag span { color: var(--caption) !important; text-shadow: var(--caption-glow); }
 
-/* toolbar-style navigation on the glass */
+/* navigation on the glass: clear pills that light up; the current page is an accent orb */
 header.sticky nav > a {
   margin: 5px 1px;
-  padding: 3px 10px !important;
+  padding: 3px 12px !important;
   border: 1px solid transparent !important;
-  border-radius: 3px;
+  border-radius: 999px;
+  transition: background-color 0.15s, box-shadow 0.2s;
 }
-header.sticky nav > a:hover { background: var(--hot); border-color: var(--hot-edge) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55); }
-header.sticky nav > a[class*="border-accent"] { background: var(--sel); border-color: var(--sel-edge) !important; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18); }
-header.sticky nav [role="group"] { border-radius: 3px; border-color: var(--btn-edge); background: var(--btn-face); box-shadow: inset 0 0 0 1px var(--btn-inner); }
-header.sticky nav [role="group"] button { border-radius: 2px; text-shadow: none; }
+header.sticky nav > a:hover { background: var(--gloss-soft), var(--hot); border-color: var(--hot-edge) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 8px rgba(80, 180, 255, 0.35); }
+header.sticky nav > a[aria-current="page"] {
+  color: #ffffff !important;
+  text-shadow: 0 1px 1px rgba(0, 30, 70, 0.6) !important;
+  background: var(--orb-gloss), var(--orb);
+  border-color: var(--orb-edge) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), inset 0 -4px 8px -3px rgba(190, 245, 255, 0.8), 0 0 10px var(--orb-glow);
+}
+header.sticky nav .seg > button { text-shadow: var(--caption-glow); }
+header.sticky nav .seg > button[aria-pressed="true"] { color: #ffffff !important; text-shadow: 0 1px 1px rgba(0, 30, 70, 0.6) !important; }
 
 /* launcher sidebar buttons behave like taskbar buttons */
 aside.border-r button:hover { background: linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.02) 51%, rgba(255, 255, 255, 0.14)) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.35); color: var(--caption) !important; }
