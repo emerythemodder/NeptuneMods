@@ -1,5 +1,5 @@
 import { Check, Download as DownloadIcon, ExternalLink, ShieldAlert } from "lucide-react";
-import { LAUNCHER_ASSET, LAUNCHER_REPO } from "../config";
+import { LAUNCHER_REPO, isLauncherInstaller } from "../config";
 import { Notice, Skeleton } from "../components/ui";
 import { formatCompact, formatDate } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
@@ -22,9 +22,9 @@ async function latestInstaller() {
   const releases: Release[] = await res.json();
   for (const r of releases) {
     if (r.draft) continue;
-    const asset = r.assets.find((a) => a.name === LAUNCHER_ASSET);
+    const asset = r.assets.find((a) => isLauncherInstaller(a.name));
     if (asset) {
-      const downloads = releases.flatMap((x) => x.assets).filter((a) => a.name === LAUNCHER_ASSET).reduce((n, a) => n + a.download_count, 0);
+      const downloads = releases.flatMap((x) => x.assets).filter((a) => isLauncherInstaller(a.name)).reduce((n, a) => n + a.download_count, 0);
       return { release: r, asset, downloads };
     }
   }

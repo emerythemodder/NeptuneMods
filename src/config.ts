@@ -29,5 +29,9 @@ export const SUPABASE_ANON_KEY: string = import.meta.env.VITE_SUPABASE_ANON_KEY 
 /** GitHub repo whose Releases host the Neptune Launcher installer. */
 export const LAUNCHER_REPO: string = NEPTUNE_REPO || "emerythemodder/NeptuneMods";
 
-/** File name the launcher build gives its installer (neptune-launcher/package.json). */
-export const LAUNCHER_ASSET = "Neptune-Launcher-Setup.exe";
+/**
+ * Which release file is the launcher installer: any .exe named after the launcher, such as
+ * Neptune-Launcher-Setup.exe, Neptune-Launcher-0.3.1.exe or Neptune.Launcher.Setup.0.3.1.exe
+ * (GitHub turns spaces into dots). Update files like .exe.blockmap don't match.
+ */
+export const isLauncherInstaller = (name: string) => /^neptune[-. _]?launcher\b.*\.exe$/i.test(name);
