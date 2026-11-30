@@ -181,6 +181,8 @@ export interface Settings {
   layout: "list" | "grid";
   /** Which edition's tabs the header shows when you're not on a browse page. */
   edition: Edition;
+  /** The glass bubbles floating over the page. */
+  bubbles: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -189,6 +191,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultSource: "all",
   layout: "list",
   edition: "java",
+  bubbles: true,
 };
 
 export const settingsStore = createStore<Settings>("neptune:settings", DEFAULT_SETTINGS);

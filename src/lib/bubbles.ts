@@ -246,7 +246,9 @@ export function startBubbles(): void {
     gl.uniform2f(u.Res, vw, vh);
   };
   resize();
-  window.addEventListener("resize", resize);
+  // Every listener below is detached again when the bubbles are switched off.
+  const ac = new AbortController();
+  window.addEventListener("resize", resize, { signal: ac.signal });
 
   const rand = Math.random;
   const skyBubble = (fromEdge: boolean): Bubble => {
@@ -269,9 +271,9 @@ export function startBubbles(): void {
     const now = performance.now(), dt = Math.max(8, now - pointer.t) / 1000;
     if (pointer.on) { pointer.vx = pointer.vx * 0.5 + ((e.clientX - pointer.x) / dt) * 0.5; pointer.vy = pointer.vy * 0.5 + ((e.clientY - pointer.y) / dt) * 0.5; }
     pointer.x = e.clientX; pointer.y = e.clientY; pointer.t = now; pointer.on = true;
-  }, { passive: true });
-  document.addEventListener("pointerleave", () => { pointer.on = false; });
-  window.addEventListener("blur", () => { pointer.on = false; });
+  }, { passive: true, signal: ac.signal });
+  document.addEventListener("pointerleave", () => { pointer.on = false; }, { signal: ac.signal });
+  window.addEventListener("blur", () => { pointer.on = false; }, { signal: ac.signal });
 
   const pop = (b: Bubble) => {
     b.pop = 0.0001;
@@ -296,7 +298,7 @@ export function startBubbles(): void {
     } else {
       for (let i = 0; i < 7; i++) { const r = 2.5 + rand() * 7; bubbles.push({ x: e.clientX + (rand() - 0.5) * 30, y: e.clientY + (rand() - 0.5) * 20, r, tr: r, vx: (rand() - 0.5) * 80, vy: -40 - rand() * 80, seed: rand(), kind: 1, pop: 0, extra: true }); }
     }
-  }, { passive: true });
+  }, { passive: true, signal: ac.signal });
 
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const step = (dt: number, t: number) => {
@@ -381,7 +383,10 @@ export function startBubbles(): void {
   let alive = true;
   stopPage = () => {
     alive = false;
+    ac.abort();
     canvas.remove();
+    // Free the GPU memory now; switching the bubbles back on makes a fresh canvas.
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
     w.__neptuneBubbles = false;
   };
   const frame = (now: number) => {

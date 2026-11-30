@@ -113,6 +113,9 @@ export function SettingsPage() {
             <input type="color" value={accentHex(settings.accent)} onChange={(e) => set({ accent: e.target.value })} className="h-6 w-6" aria-label={tr("Custom accent")} />
           </div>
         </Row>
+        <Row title={tr("Bubbles")} hint={tr("Glass bubbles floating over the page. Turn them off if they get in the way or your computer runs slowly.")}>
+          <button type="button" role="switch" aria-checked={settings.bubbles} aria-label={tr("Bubbles")} onClick={() => set({ bubbles: !settings.bubbles })} className="switch" />
+        </Row>
         <Row title={tr("Results layout")}>
           <Select value={settings.layout} onChange={(e) => set({ layout: e.target.value as "list" | "grid" })} className="w-32">
             <option value="list">{tr("List")}</option>

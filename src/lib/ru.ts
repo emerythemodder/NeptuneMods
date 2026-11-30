@@ -591,6 +591,8 @@ export const RU: Record<string, string> = {
   "· up to 3": "· до 3",
 
   // Uploads, review and project tabs
+  "Bubbles": "Пузыри",
+  "Glass bubbles floating over the page. Turn them off if they get in the way or your computer runs slowly.": "Стеклянные пузыри, плавающие над страницей. Выключите их, если они мешают или компьютер работает медленно.",
   " or ": " или ",
   "1. Details": "1. Описание",
   "2. Compatibility": "2. Совместимость",
