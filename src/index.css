@@ -261,6 +261,8 @@
     select.input::picker-icon { display: none; }
     select.input:open { border-color: var(--field-hot); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 0 3px rgba(80, 170, 255, 0.22), 0 0 12px rgba(80, 170, 255, 0.35); }
     select.input::picker(select) {
+      /* Open below the field, flipping up only when the list doesn't fit (Chrome's default picks whichever side is roomier). */
+      position-try-order: normal;
       margin-block: 4px;
       padding: 4px;
       max-height: min(22rem, 70vh);
