@@ -249,8 +249,58 @@
   .input:focus { @apply outline-none; border-color: var(--field-hot); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 0 3px rgba(80, 170, 255, 0.22), 0 0 12px rgba(80, 170, 255, 0.35); }
   .input:disabled { opacity: 0.5; }
   textarea.input { @apply leading-relaxed; height: auto; padding: 7px 12px; border-radius: 12px; }
-  select.input { padding-right: 32px; }
+  select.input { padding-right: 32px; -webkit-appearance: none; appearance: none; }
   select.input option { background: var(--bg); color: var(--text); }
+
+  /* Dropdown lists. Where the browser lets pages style them (Chrome, Edge, the launcher) the open list
+     is a glass panel with glossy rows and the chosen one lit as an accent orb; other browsers keep the
+     system list with the colours above. */
+  @supports (appearance: base-select) {
+    select.input,
+    select.input::picker(select) { appearance: base-select; }
+    select.input::picker-icon { display: none; }
+    select.input:open { border-color: var(--field-hot); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 0 3px rgba(80, 170, 255, 0.22), 0 0 12px rgba(80, 170, 255, 0.35); }
+    select.input::picker(select) {
+      margin-block: 4px;
+      padding: 4px;
+      max-height: min(22rem, 70vh);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklab, var(--accent) 65%, transparent) transparent;
+      border: 1px solid var(--card-edge);
+      border-radius: 12px;
+      color: var(--text);
+      background: var(--sheen), color-mix(in oklab, var(--pane) 90%, transparent);
+      -webkit-backdrop-filter: blur(16px) saturate(1.5);
+      backdrop-filter: blur(16px) saturate(1.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 32px rgba(0, 20, 50, 0.4);
+    }
+    select.input option {
+      display: flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 3px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.12s, border-color 0.12s;
+    }
+    select.input option::checkmark { display: none; }
+    select.input option:hover,
+    select.input option:focus-visible { outline: none; color: var(--text); background: var(--gloss-soft), var(--hot); border-color: var(--hot-edge); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+    select.input option:checked,
+    select.input option:checked:hover {
+      color: #ffffff;
+      border-color: var(--orb-edge);
+      background: var(--orb-gloss), var(--orb);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), inset 0 -4px 8px -3px rgba(190, 245, 255, 0.8);
+      text-shadow: 0 1px 2px rgba(0, 25, 60, 0.75);
+    }
+  }
 
   .label { @apply block text-[12px] font-semibold text-muted mb-1.5; }
 

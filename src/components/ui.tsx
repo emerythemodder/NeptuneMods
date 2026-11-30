@@ -38,7 +38,7 @@ export function SourceTag({ source }: { source: Source }) {
 export function Select({ children, className = "", ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <div className={`relative ${className}`}>
-      <select {...rest} className="input appearance-none cursor-pointer">
+      <select {...rest} className="input cursor-pointer">
         {children}
       </select>
       <span className="btn btn-icon pointer-events-none absolute right-[3px] top-1/2 h-[22px] w-[22px] -translate-y-1/2" aria-hidden>
