@@ -59,14 +59,16 @@ const RETURN_KEY = "neptune:return-to";
 /** The page address without the query or hash, used as the redirect target for emails and OAuth. */
 const siteUrl = () => `${location.origin}${location.pathname}`;
 
-function rememberPage() {
+/** Come back to this page, rather than the home page, once signed in. */
+export function returnAfterSignIn(path = location.hash.replace(/^#/, "")) {
   try {
-    const here = location.hash.replace(/^#/, "");
-    if (here && !here.startsWith("/signin")) sessionStorage.setItem(RETURN_KEY, here);
+    if (path && !path.startsWith("/signin")) sessionStorage.setItem(RETURN_KEY, path);
   } catch {
     // Without storage the user just lands on the home page.
   }
 }
+
+const rememberPage = () => returnAfterSignIn();
 
 function returnToRememberedPage() {
   try {

@@ -72,6 +72,9 @@ export interface ProjectVersion {
   /** Direct download, or null when the author disallows third-party downloads. */
   downloadUrl: string | null;
   pageUrl: string;
+  /** Set for files uploaded to Neptune: where the file sits in storage (downloads use a short-lived link). */
+  filePath?: string;
+  changelog?: string;
 }
 
 export interface GalleryImage {
@@ -91,6 +94,8 @@ export interface ProjectDetail extends Project {
   gallery: GalleryImage[];
   links: ProjectLink[];
   license: string | null;
+  /** Uploaded to Neptune itself rather than listed from a GitHub repo. */
+  hosted?: boolean;
 }
 
 export interface Category {

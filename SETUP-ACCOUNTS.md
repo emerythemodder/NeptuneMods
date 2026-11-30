@@ -75,6 +75,33 @@ Microsoft client secrets expire (24 months at most). Put a reminder in your cale
 3. Copy the **Client ID**, then click **Reset Secret** and copy the **Client Secret**.
 4. In Supabase, open **Authentication → Sign In / Providers → Discord**, switch it on, paste both values, and save.
 
+## 6. Turn on uploads (5 minutes)
+
+This lets people upload their mods, packs and other projects straight to Neptune from **Publish → Upload files**,
+without a GitHub repo. A moderator (you) checks every upload before anyone else can see or download it.
+
+1. **Create the upload tables and storage.** In Supabase, open **SQL Editor → New query**. Open
+   `supabase/uploads.sql` from this repo, copy everything, paste it in, and click **Run**. You should see "Success".
+2. **Make yourself a moderator.** Sign in to neptunemc.com once so your account exists. Then run this in a new query,
+   with the email you sign in with in place of `you@example.com`:
+
+   ```sql
+   insert into public.moderators (user_id) select id from auth.users where email = 'you@example.com';
+   ```
+
+   It should say "1 row affected". Run it again with another email to add more moderators. Only type the emails in
+   Supabase; don't put them in this repo.
+3. **Allow bigger files.** Open **Storage → Settings**, set **Upload file size limit** to `100 MB` (it starts at
+   50 MB), and click **Save**.
+
+**Try it:** open **Publish → Upload files**, fill in the form, pick a file and click **Upload**. Because you're a
+moderator, your own uploads go live right away. Other people's wait at **neptunemc.com/#/review** (also in the
+account menu as **Review uploads**) until you approve them. Download each file and scan it before you approve it.
+
+The website only ever uses the public **anon** key. The upload rules live in the database, so nobody can approve
+their own upload, swap a file after it's been reviewed, or download a file that isn't approved. Never put the
+`service_role` key in the site or in a GitHub variable.
+
 ---
 
 ## What gets stored
@@ -82,6 +109,11 @@ Microsoft client secrets expire (24 months at most). Put a reminder in your cale
 Each account has one row in the `user_data` table: the profile, collections and settings, the same things the site
 already saved in the browser. The security rules in `schema.sql` let people read and change only their own row.
 People can delete their account (and that row) from **Settings → Account**.
+
+Uploads live in the `hosted_projects` and `hosted_versions` tables and two storage buckets: `mod-files` (private;
+downloads use short-lived links, and only for approved files) and `mod-icons` (public project icons). If someone
+deletes their account, their projects disappear from the site, but their files stay in **Storage → mod-files** until
+you delete them there.
 
 If someone signs in with Google and later with Microsoft using the same email address, Supabase links them to the
 same account.

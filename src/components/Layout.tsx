@@ -1,5 +1,6 @@
-import { BarChart3, Bookmark, Cloud, CloudOff, Download, LogOut, Pencil, Search, Settings, Upload, User, X } from "lucide-react";
+import { BarChart3, Bookmark, Cloud, CloudOff, Download, LogOut, Pencil, Search, Settings, ShieldCheck, Upload, User, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { isModerator } from "../api/uploads";
 import { CONTENT, EDITIONS, isContentType, typesFor } from "../lib/content";
 import { Link, navigate, useRoute } from "../lib/router";
 import { profileStore, settingsStore } from "../lib/store";
@@ -80,6 +81,14 @@ function UserMenu() {
   useEffect(() => {
     setOpen(false);
   }, [path]);
+  const [moderator, setModerator] = useState(false);
+  useEffect(() => {
+    let live = true;
+    isModerator(auth.user?.id).then((m) => live && setModerator(m));
+    return () => {
+      live = false;
+    };
+  }, [auth.user?.id]);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
@@ -101,6 +110,7 @@ function UserMenu() {
     ["/stats", tr("Creator stats"), <BarChart3 size={14} />],
     ["/settings", tr("Settings"), <Settings size={14} />],
   ];
+  if (moderator) items.splice(4, 0, ["/review", tr("Review uploads"), <ShieldCheck size={14} />]);
 
   return (
     <div className="relative" ref={ref}>
@@ -108,7 +118,7 @@ function UserMenu() {
         <Avatar profile={profile} size={30} />
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-56 panel shadow-xl shadow-black/20 py-1 z-50">
+        <div className="absolute right-0 top-full mt-2 w-56 panel menu shadow-xl shadow-black/20 z-50">
           <div className="px-3 py-2 border-b border-line mb-1">
             <div className="font-medium text-fg truncate">{displayName(profile)}</div>
             {auth.user?.email ? (
@@ -124,7 +134,7 @@ function UserMenu() {
             )}
           </div>
           {items.map(([to, label, icon]) => (
-            <Link key={to} to={to} className="flex items-center gap-2.5 px-3 py-1.5 text-[13px] text-muted hover:text-fg hover:bg-surface-2">
+            <Link key={to} to={to} className="menu-item">
               {icon}
               {label}
             </Link>
@@ -132,7 +142,7 @@ function UserMenu() {
           {auth.status === "signed-in" && (
             <button
               onClick={() => signOut()}
-              className="mt-1 flex w-full items-center gap-2.5 border-t border-line px-3 py-2 text-left text-[13px] text-muted hover:bg-surface-2 hover:text-fg"
+              className="menu-item mt-1"
             >
               <LogOut size={14} /> {" "}{tr("Sign out")}</button>
           )}
@@ -150,7 +160,7 @@ function TypeNav() {
   const edition = active ? CONTENT[active as keyof typeof CONTENT].edition : settings.edition;
   return (
     <nav className="scroll-x -mb-px flex items-center gap-1 overflow-x-auto" aria-label={tr("Content types")}>
-      <div className="mr-2 flex shrink-0 rounded-md border border-line bg-surface p-0.5" role="group" aria-label={tr("Edition")}>
+      <div className="seg mr-2 shrink-0" role="group" aria-label={tr("Edition")}>
         {EDITIONS.map((e) => (
           <button
             key={e.value}
@@ -159,9 +169,6 @@ function TypeNav() {
               if (e.value !== edition) navigate(`/browse/${typesFor(e.value)[0]}`);
             }}
             aria-pressed={edition === e.value}
-            className={`rounded px-2 py-0.5 text-[12px] font-medium transition-colors ${
-              edition === e.value ? "bg-accent text-accent-fg" : "text-muted hover:text-fg"
-            }`}
           >
             {e.label}
           </button>
@@ -171,9 +178,8 @@ function TypeNav() {
         <Link
           key={t}
           to={`/browse/${t}`}
-          className={`whitespace-nowrap border-b-2 px-2.5 py-2.5 text-[13px] transition-colors ${
-            active === t ? "border-accent text-fg font-medium" : "border-transparent text-muted hover:text-fg"
-          }`}
+          aria-current={active === t ? "page" : undefined}
+          className={`whitespace-nowrap px-2.5 py-2.5 text-[13px] ${active === t ? "font-medium" : "text-muted hover:text-fg"}`}
         >
           {CONTENT[t].label}
         </Link>

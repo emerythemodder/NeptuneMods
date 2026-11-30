@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { ContentType, Edition, Project, Source } from "../api/types";
 import type { SourceFilter } from "../api/search";
+import type { UploadDraft } from "../api/uploads";
 
 /** A small localStorage-backed store. Everything here lives only in the visitor's browser. */
 function createStore<T extends object>(key: string, defaults: T) {
@@ -148,6 +149,28 @@ export const DEFAULT_DRAFT: PublishDraft = {
 
 /** Unsent publish form, kept so a refresh doesn't lose it. */
 export const draftStore = createStore<PublishDraft>("neptune:publish-draft", DEFAULT_DRAFT);
+
+export const DEFAULT_UPLOAD: UploadDraft = {
+  title: "",
+  slug: "",
+  slugEdited: false,
+  author: "",
+  summary: "",
+  description: "",
+  type: "mods",
+  loaders: [],
+  gameVersions: [],
+  categories: [],
+  license: "",
+  links: { source: "", issues: "", website: "", discord: "", wiki: "", donate: "" },
+  versionNumber: "1.0.0",
+  versionTitle: "",
+  channel: "release",
+  changelog: "",
+};
+
+/** Unsent upload form. Browsers can't keep the chosen files, so those are picked again after a reload. */
+export const uploadDraftStore = createStore<UploadDraft>("neptune:upload-draft", DEFAULT_UPLOAD);
 
 export type Theme = "dark" | "light" | "system";
 

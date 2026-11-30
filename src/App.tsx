@@ -13,6 +13,7 @@ import { ProfileEdit } from "./pages/ProfileEdit";
 import { ProjectPage } from "./pages/ProjectPage";
 import { Download } from "./pages/Download";
 import { Publish } from "./pages/Publish";
+import { Review } from "./pages/Review";
 import { ResetPassword, SignIn } from "./pages/SignIn";
 import { SettingsPage } from "./pages/Settings";
 import { Stats } from "./pages/Stats";
@@ -37,6 +38,7 @@ function Routes() {
   } else if (a === "project" && (b === "neptune" || b === "modrinth" || b === "curseforge") && c) {
     page = <ProjectPage key={`${b}/${c}`} source={b} id={c} />;
   } else if (a === "publish") [title, page] = [tr("Publish"), <Publish />];
+  else if (a === "review") [title, page] = [tr("Review uploads"), <Review />];
   else if (a === "download") [title, page] = [tr("Download the launcher"), <Download />];
   else if (a === "signin") [title, page] = [tr("Sign in"), <SignIn />];
   else if (a === "reset-password") [title, page] = [tr("Reset password"), <ResetPassword />];

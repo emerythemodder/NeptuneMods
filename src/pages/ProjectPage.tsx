@@ -2,8 +2,9 @@ import { ArrowLeft, Download, ExternalLink, ImageOff, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { SOURCE_LABELS, getProject, getVersions } from "../api/search";
 import type { ProjectDetail, ProjectVersion, Source } from "../api/types";
+import { downloadHostedFile } from "../api/uploads";
 import { PinButton, SaveMenu } from "../components/SaveMenu";
-import { Empty, Notice, ProjectIcon, Select, Skeleton, SourceTag } from "../components/ui";
+import { Empty, Notice, ProjectIcon, Select, Skeleton, SourceTag, Tabs } from "../components/ui";
 import { CONTENT, labelize, loaderLabel } from "../lib/content";
 import { formatCompact, formatDate, formatNumber, timeAgo } from "../lib/format";
 import { Link, navigate, useRoute, useScrollTopOn } from "../lib/router";
@@ -13,6 +14,7 @@ import { tr } from "../lib/i18n";
 
 const TABS = ["overview", "versions", "gallery"] as const;
 type Tab = (typeof TABS)[number];
+const TAB_LABEL: Record<Tab, string> = { overview: tr("Overview"), versions: tr("Versions"), gallery: tr("Gallery") };
 
 export function ProjectPage({ source, id }: { source: Source; id: string }) {
   const { query } = useRoute();
@@ -64,9 +66,15 @@ export function ProjectPage({ source, id }: { source: Source; id: string }) {
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-start gap-2 sm:flex-col sm:items-stretch">
-          <a href={p.url} target="_blank" rel="noreferrer" className="btn btn-primary">
-            {tr("Open on")}{" "}{p.source === "neptune" ? tr("GitHub") : SOURCE_LABELS[p.source]} <ExternalLink size={13} />
-          </a>
+          {p.hosted ? (
+            <button className="btn btn-primary" onClick={() => setTab("versions")}>
+              <Download size={14} /> {tr("Download")}
+            </button>
+          ) : (
+            <a href={p.url} target="_blank" rel="noreferrer" className="btn btn-primary">
+              {tr("Open on")}{" "}{p.source === "neptune" ? tr("GitHub") : SOURCE_LABELS[p.source]} <ExternalLink size={13} />
+            </a>
+          )}
           <div className="flex gap-2">
             <SaveMenu project={p} />
             <PinButton project={p} />
@@ -74,21 +82,18 @@ export function ProjectPage({ source, id }: { source: Source; id: string }) {
         </div>
       </header>
 
-      <div className="mt-8 border-b border-line">
-        <nav className="scroll-x -mb-px flex gap-1 overflow-x-auto">
-          {TABS.filter((t) => t !== "gallery" || p.source !== "neptune").map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`whitespace-nowrap border-b-2 px-3 py-2.5 text-[13px] capitalize transition-colors ${
-                tab === t ? "border-accent font-medium text-fg" : "border-transparent text-muted hover:text-fg"
-              }`}
-            >
-              {t}
-              {t === "gallery" && p.gallery.length > 0 && <span className="num ml-1.5 text-faint">{p.gallery.length}</span>}
-            </button>
-          ))}
-        </nav>
+      <div className="mt-8">
+        <Tabs<Tab>
+          value={tab}
+          onChange={setTab}
+          options={TABS.filter((t) => t !== "gallery" || p.source !== "neptune").map((t): [Tab, React.ReactNode] => [
+            t,
+            <>
+              {TAB_LABEL[t]}
+              {t === "gallery" && p.gallery.length > 0 && <span className="num opacity-70">{p.gallery.length}</span>}
+            </>,
+          ])}
+        />
       </div>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_260px]">
@@ -134,17 +139,19 @@ export function ProjectPage({ source, id }: { source: Source; id: string }) {
               </div>
             </Side>
           )}
-          <Side title={tr("Links")}>
-            <ul className="space-y-1.5">
-              {p.links.map((l) => (
-                <li key={l.url}>
-                  <a href={l.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-muted hover:text-accent">
-                    {l.label} <ExternalLink size={11} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Side>
+          {p.links.length > 0 && (
+            <Side title={tr("Links")}>
+              <ul className="space-y-1.5">
+                {p.links.map((l) => (
+                  <li key={l.url}>
+                    <a href={l.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-muted hover:text-accent">
+                      {l.label} <ExternalLink size={11} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Side>
+          )}
           {p.license && (
             <Side title={tr("License")}>
               <p className="text-muted">{p.license}</p>
@@ -247,8 +254,11 @@ function VersionRow({ v, source }: { v: ProjectVersion; source: Source }) {
           <span title={formatDate(v.date)}>{timeAgo(v.date)}</span>
           <span className="num">{formatCompact(v.downloads)} {" "}{tr("downloads")}</span>
         </div>
+        {v.changelog?.trim() && <p className="mt-1 line-clamp-2 whitespace-pre-line text-[12px] text-faint">{v.changelog}</p>}
       </div>
-      {v.downloadUrl ? (
+      {v.filePath ? (
+        <HostedDownload v={v} />
+      ) : v.downloadUrl ? (
         <a href={v.downloadUrl} className="btn" title={v.fileName}>
           <Download size={14} /> {" "}{tr("Download")}</a>
       ) : (
@@ -263,6 +273,30 @@ function VersionRow({ v, source }: { v: ProjectVersion; source: Source }) {
         </a>
       )}
     </div>
+  );
+}
+
+/** Files uploaded to Neptune download through a short-lived link made on click. */
+function HostedDownload({ v }: { v: ProjectVersion }) {
+  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  const start = async () => {
+    setState("busy");
+    try {
+      await downloadHostedFile(v.id, v.filePath!, v.fileName);
+      setState("idle");
+    } catch {
+      setState("error");
+    }
+  };
+  return (
+    <button
+      className="btn"
+      onClick={start}
+      disabled={state === "busy"}
+      title={state === "error" ? tr("Couldn't start the download. Try again in a moment.") : v.fileName}
+    >
+      <Download size={14} /> {state === "busy" ? tr("Preparing…") : state === "error" ? tr("Try again") : tr("Download")}
+    </button>
   );
 }
 

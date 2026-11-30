@@ -4,22 +4,28 @@ import { getCurseForgeCategories } from "./curseforge";
 import { getJson } from "./http";
 import { getModrinthCategories } from "./modrinth";
 import type { Category, ContentType, Project, ProjectDetail, ProjectLink, ProjectVersion, SearchParams, SourceResult } from "./types";
+import { hostedDescription, hostedRegistry } from "./uploads";
 import { tr } from "../lib/i18n";
 
-// Neptune projects are listed in registry/projects.json in the site's repo. The build
-// turns that into ./registry.json with GitHub release data, so there are no API calls here.
+// Neptune projects come from two places: registry/projects.json in the site's repo (the build
+// turns it into ./registry.json with GitHub release data), and uploads stored in Supabase
+// (see ./uploads). Both end up in the same shape.
 
 interface RegistryVersion {
   id: string;
   name: string;
   tag: string;
   date: string;
-  channel: "release" | "beta";
+  channel: "release" | "beta" | "alpha";
   downloads: number;
   gameVersions?: string[];
+  /** Only uploads record loaders per file; GitHub releases use the project's. */
+  loaders?: string[];
   fileName: string;
   downloadUrl: string | null;
   pageUrl: string;
+  filePath?: string;
+  changelog?: string;
 }
 
 export interface RegistryProject {
@@ -44,15 +50,23 @@ export interface RegistryProject {
   defaultBranch?: string;
   body: string;
   versions: RegistryVersion[];
+  /** Set for projects uploaded to Neptune. */
+  hosted?: { id: string; source: string | null };
 }
 
 export function loadRegistry(): Promise<RegistryProject[]> {
-  return getJson<{ projects: RegistryProject[] }>("./registry.json")
+  const github = getJson<{ projects: RegistryProject[] }>("./registry.json")
     .then((r) => r.projects)
-    .catch(() => []);
+    .catch(() => [] as RegistryProject[]);
+  return Promise.all([github, hostedRegistry()]).then(([listed, uploaded]) => {
+    // A listed GitHub project keeps its URL name if an upload uses the same one.
+    const taken = new Set(listed.map((r) => r.slug));
+    return [...listed, ...uploaded.filter((r) => !taken.has(r.slug))];
+  });
 }
 
 const repoUrl = (repo: string) => `https://github.com/${repo}`;
+const pageUrl = (slug: string) => (typeof location === "undefined" ? "" : `${location.origin}${location.pathname}#/project/neptune/${slug}`);
 
 export function toProject(r: RegistryProject): Project {
   return {
@@ -64,13 +78,13 @@ export function toProject(r: RegistryProject): Project {
     icon: r.icon,
     author: r.author || r.repo.split("/")[0],
     downloads: r.downloads,
-    follows: r.stars,
+    follows: r.hosted ? null : r.stars,
     updated: r.updated,
     created: r.created,
     categories: r.categories,
     loaders: r.loaders,
     gameVersions: r.gameVersions,
-    url: repoUrl(r.repo),
+    url: r.repo ? repoUrl(r.repo) : pageUrl(r.slug),
     type: r.type,
   };
 }
@@ -119,26 +133,33 @@ const LINK_LABELS = { website: tr("Website"), discord: "Discord", wiki: tr("Wiki
 
 export async function getNeptuneProject(slug: string): Promise<ProjectDetail> {
   const r = await find(slug);
-  const links: ProjectLink[] = [
-    { label: "GitHub", url: repoUrl(r.repo) },
-    { label: tr("Releases"), url: `${repoUrl(r.repo)}/releases` },
-  ];
+  const links: ProjectLink[] = r.hosted
+    ? r.hosted.source
+      ? [{ label: tr("Source code"), url: r.hosted.source }]
+      : []
+    : [
+        { label: "GitHub", url: repoUrl(r.repo) },
+        { label: tr("Releases"), url: `${repoUrl(r.repo)}/releases` },
+      ];
   if (r.issues) links.push({ label: tr("Issues"), url: r.issues });
   for (const [k, label] of Object.entries(LINK_LABELS)) {
     const url = r.links?.[k as keyof typeof LINK_LABELS];
     if (url) links.push({ label, url });
   }
+  const body = r.hosted ? await hostedDescription(r.hosted.id) : r.body;
   return {
     ...toProject(r),
-    bodyHtml: r.body ? renderMarkdown(r.body, { repo: r.repo, branch: r.defaultBranch || "HEAD" }) : "",
+    bodyHtml: body ? renderMarkdown(body, r.hosted ? undefined : { repo: r.repo, branch: r.defaultBranch || "HEAD" }) : "",
     gallery: [],
     links,
     license: r.license,
+    hosted: !!r.hosted,
   };
 }
 
 export async function getNeptuneVersions(slug: string): Promise<ProjectVersion[]> {
   const r = await find(slug);
+  const page = pageUrl(r.slug);
   return r.versions.map((v) => ({
     id: v.id,
     name: v.name,
@@ -147,11 +168,13 @@ export async function getNeptuneVersions(slug: string): Promise<ProjectVersion[]
     downloads: v.downloads,
     // Only what the release name or tag states; loaders rarely differ between releases.
     gameVersions: v.gameVersions ?? [],
-    loaders: r.loaders,
+    loaders: v.loaders?.length ? v.loaders : r.loaders,
     channel: v.channel,
     fileName: v.fileName,
     downloadUrl: v.downloadUrl,
-    pageUrl: v.pageUrl,
+    pageUrl: v.pageUrl || page,
+    filePath: v.filePath,
+    changelog: v.changelog,
   }));
 }
 

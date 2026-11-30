@@ -1,19 +1,21 @@
-import { Check, CircleAlert, Copy, ExternalLink, GitBranch, Send } from "lucide-react";
+import { Check, CircleAlert, CloudUpload, Copy, ExternalLink, GitBranch, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import { validateEntry } from "../../scripts/registry-schema.mjs";
 import { getNeptuneCategories } from "../api/neptune";
 import { gameVersionsFor } from "../api/search";
 import type { ContentType, Edition, Project } from "../api/types";
 import { NEPTUNE_REPO } from "../config";
-import { Field, Section, Segmented } from "../components/form";
+import { Field, Pill, Section, Segmented, toggleIn } from "../components/form";
 import { ProjectRow } from "../components/ProjectList";
-import { Notice, PageHeader, Select } from "../components/ui";
+import { Notice, PageHeader, Select, Tabs } from "../components/ui";
+import { accountsEnabled } from "../lib/auth";
 import { CONTENT, EDITIONS, labelize, loaderLabel, typesFor } from "../lib/content";
 import { formatDate } from "../lib/format";
-import { useRoute } from "../lib/router";
+import { navigate, useRoute } from "../lib/router";
 import { DEFAULT_DRAFT, draftStore, profileStore, type PublishDraft } from "../lib/store";
 import { useAsync } from "../lib/useAsync";
 import { tr } from "../lib/i18n";
+import { UploadPanel } from "./Upload";
 
 interface RepoCheck {
   state: "idle" | "checking" | "ok" | "error";
@@ -39,25 +41,6 @@ const normaliseRepo = (s: string) =>
     .replace(/^https?:\/\/github\.com\//i, "")
     .replace(/\.git$|\/+$/g, "");
 
-function Chip({ on, onClick, children, disabled }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={`h-7 rounded-md border px-2.5 text-[12px] transition-colors disabled:opacity-40 ${
-        on ? "border-accent bg-accent-soft text-fg" : "border-line bg-surface text-muted hover:text-fg"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function toggle(list: string[], v: string, max = Infinity) {
-  return list.includes(v) ? list.filter((x) => x !== v) : list.length < max ? [...list, v] : list;
-}
-
 function submissionBody(d: PublishDraft, entry: ReturnType<typeof validateEntry>["entry"]) {
   return [
     "<!-- neptune-submission -->",
@@ -75,7 +58,49 @@ function submissionBody(d: PublishDraft, entry: ReturnType<typeof validateEntry>
   ].join("\n");
 }
 
+/** Publish page: upload files to Neptune, or list a GitHub repo's releases. */
 export function Publish() {
+  const { query } = useRoute();
+  const via = !accountsEnabled || query.get("via") === "github" ? "github" : "upload";
+  return (
+    <div>
+      <PageHeader
+        title={tr("Publish on Neptune")}
+        subtitle={
+          via === "upload"
+            ? tr("Upload your project's files straight to Neptune. A moderator checks every upload before it goes live.")
+            : tr("Host your files as GitHub Releases, then list them here. New releases show up automatically.")
+        }
+      />
+      {accountsEnabled && (
+        <div className="mb-6">
+          <Tabs<"upload" | "github">
+            value={via}
+            label={tr("How to publish")}
+            options={[
+              [
+                "upload",
+                <>
+                  <CloudUpload size={14} /> {tr("Upload files")}
+                </>,
+              ],
+              [
+                "github",
+                <>
+                  <GitBranch size={14} /> {tr("From GitHub")}
+                </>,
+              ],
+            ]}
+            onChange={(v) => navigate("/publish", { via: v === "github" ? "github" : undefined, type: query.get("type") ?? undefined }, true)}
+          />
+        </div>
+      )}
+      {via === "upload" ? <UploadPanel /> : <GitHubPublish />}
+    </div>
+  );
+}
+
+function GitHubPublish() {
   const draft = draftStore.use();
   const profile = profileStore.use();
   const { query } = useRoute();
@@ -188,11 +213,6 @@ export function Publish() {
 
   return (
     <div>
-      <PageHeader
-        title={tr("Publish on Neptune")}
-        subtitle={tr("Host your files as GitHub Releases, then list them here. New releases show up automatically.")}
-      />
-
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-5">
           <Section id="repo" title={tr("1. GitHub repository")} hint={tr("Neptune lists the releases in a public GitHub repo. Attach your file to each release: a .jar for Java mods, or a .mcaddon, .mcpack or .mcworld for Bedrock.")}>
@@ -291,9 +311,9 @@ export function Publish() {
                 <span className="label">{draft.type === "plugins" ? tr("Platforms") : tr("Loaders")}</span>
                 <div className="flex flex-wrap gap-1.5">
                   {cfg.loaders.map((l) => (
-                    <Chip key={l} on={draft.loaders.includes(l)} onClick={() => set((d) => ({ loaders: toggle(d.loaders, l) }))}>
+                    <Pill key={l} on={draft.loaders.includes(l)} onClick={() => set((d) => ({ loaders: toggleIn(d.loaders, l) }))}>
                       {loaderLabel(l)}
-                    </Chip>
+                    </Pill>
                   ))}
                 </div>
               </div>
@@ -312,9 +332,9 @@ export function Publish() {
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {shownVersions.map((v) => (
-                  <Chip key={v} on={draft.gameVersions.includes(v)} onClick={() => set((d) => ({ gameVersions: toggle(d.gameVersions, v, 80) }))}>
+                  <Pill key={v} on={draft.gameVersions.includes(v)} onClick={() => set((d) => ({ gameVersions: toggleIn(d.gameVersions, v, 80) }))}>
                     {v}
-                  </Chip>
+                  </Pill>
                 ))}
                 {!showAllVersions && !versionFilter && filtered.length > 24 && (
                   <button type="button" className="btn btn-ghost h-7" onClick={() => setShowAllVersions(true)}>
@@ -329,14 +349,14 @@ export function Publish() {
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {(categories.data ?? []).map((c) => (
-                  <Chip
+                  <Pill
                     key={c.id}
                     on={draft.categories.includes(c.id)}
                     disabled={!draft.categories.includes(c.id) && draft.categories.length >= 3}
-                    onClick={() => set((d) => ({ categories: toggle(d.categories, c.id, 3) }))}
+                    onClick={() => set((d) => ({ categories: toggleIn(d.categories, c.id, 3) }))}
                   >
                     {labelize(c.name)}
-                  </Chip>
+                  </Pill>
                 ))}
               </div>
             </div>
