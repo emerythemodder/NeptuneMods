@@ -165,9 +165,20 @@
 }
 
 @layer base {
-  html {
-    background: image-set(url("./aero-ocean-2560.webp") 1x, url("./aero-ocean-3840.webp") 2x) center / cover no-repeat fixed;
-    background-color: var(--bg);
+  html { background-color: var(--bg); }
+  /* The photo sits on its own fixed layer: phones (iPhones especially) ignore background-attachment: fixed
+     and would stretch it down the whole page. 100lvh keeps it still while the browser's toolbar slides away. */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    height: 100lvh;
+    z-index: -1;
+    pointer-events: none;
+    background: image-set(url("./aero-ocean-2560.webp") 1x, url("./aero-ocean-3840.webp") 2x) center / cover no-repeat;
   }
   body {
     @apply font-sans text-[13px] leading-normal;
@@ -560,6 +571,31 @@
   }
 
   .num { font-variant-numeric: tabular-nums; }
+
+  /* Bigger targets for fingers. 16px text in fields stops phones zooming in when one is tapped. */
+  @media (pointer: coarse) {
+    .btn { height: 36px; padding: 0 16px; }
+    .btn-icon { width: 36px; padding: 0; }
+    .input { height: 38px; }
+    .input,
+    textarea.input,
+    select.input { font-size: 16px !important; }
+    .pill { height: 32px; padding: 0 13px; }
+    .seg > button { min-height: 30px; padding: 4px 14px; }
+    .tabs > * { padding: 7px 16px; }
+    .menu-item { padding: 9px 12px; }
+    .switch { width: 46px; height: 26px; }
+    .switch::after { width: 20px; height: 20px; }
+    .switch[aria-checked="true"]::after { transform: translateX(20px); }
+  }
+}
+
+/* On narrow screens the content types scroll sideways; fade the edge so it's clear there's more. */
+@media (max-width: 767px) {
+  .type-nav {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
 }
 
 @keyframes progress-sweep { from { transform: translateX(-100%); } to { transform: translateX(240%); } }

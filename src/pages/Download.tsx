@@ -1,4 +1,4 @@
-import { Check, Download as DownloadIcon, ExternalLink, ShieldAlert } from "lucide-react";
+import { Check, Download as DownloadIcon, ExternalLink, Send, ShieldAlert } from "lucide-react";
 import { LAUNCHER_REPO, isLauncherInstaller } from "../config";
 import { Notice, Skeleton } from "../components/ui";
 import { formatCompact, formatDate } from "../lib/format";
@@ -41,6 +41,10 @@ const FEATURES = [
 
 const mb = (bytes: number) => `${Math.round(bytes / 1_000_000)} MB`;
 
+// The launcher is a Windows program, so phones get a note (and a quick way to send the link on).
+const ON_PHONE = typeof navigator !== "undefined" && /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent);
+const CAN_SHARE = typeof navigator !== "undefined" && typeof navigator.share === "function";
+
 export function Download() {
   const latest = useAsync(latestInstaller, []);
   const info = latest.data;
@@ -71,6 +75,16 @@ export function Download() {
             )}
           </div>
           <p className="mt-2 text-[12px] text-faint">{tr("Windows 10 or 11, 64-bit. Java is downloaded for you.")}</p>
+          {ON_PHONE && (
+            <div className="mt-4 max-w-xl space-y-2">
+              <Notice>{tr("The launcher runs on Windows PCs, not phones. Open this page on your computer to download it.")}</Notice>
+              {CAN_SHARE && (
+                <button className="btn" onClick={() => navigator.share({ title: tr("Neptune Launcher"), url: location.href }).catch(() => undefined)}>
+                  <Send size={14} /> {tr("Send this page to my computer")}
+                </button>
+              )}
+            </div>
+          )}
 
           {latest.error && (
             <div className="mt-4 max-w-xl">

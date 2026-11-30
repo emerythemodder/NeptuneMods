@@ -159,7 +159,7 @@ function TypeNav() {
   // On a browse page the edition follows the page; elsewhere it's the last one picked.
   const edition = active ? CONTENT[active as keyof typeof CONTENT].edition : settings.edition;
   return (
-    <nav className="scroll-x -mb-px flex items-center gap-1 overflow-x-auto" aria-label={tr("Content types")}>
+    <nav className="type-nav scroll-x -mb-px flex items-center gap-1 overflow-x-auto" aria-label={tr("Content types")}>
       <div className="seg mr-2 shrink-0" role="group" aria-label={tr("Edition")}>
         {EDITIONS.map((e) => (
           <button
@@ -188,11 +188,30 @@ function TypeNav() {
   );
 }
 
+/** True while the page is being scrolled down past the top, so phones can tuck the header away. */
+function useScrollingDown() {
+  const [down, setDown] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 6) return;
+      setDown(y > last && y > 120);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return down;
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const auth = useAuth();
+  // On phones the three-row header slides away while you read and comes back when you scroll up.
+  const tuckHeader = useScrollingDown();
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
+      <header className={`sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur transition-transform duration-300 ${tuckHeader ? "max-sm:-translate-y-full" : ""}`}>
         <div className="mx-auto max-w-6xl px-4">
           <div className="flex h-14 items-center gap-4">
             <Logo />

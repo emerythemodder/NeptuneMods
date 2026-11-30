@@ -591,6 +591,8 @@ export const RU: Record<string, string> = {
   "· up to 3": "· до 3",
 
   // Uploads, review and project tabs
+  "The launcher runs on Windows PCs, not phones. Open this page on your computer to download it.": "Лаунчер работает на компьютерах с Windows, а не на телефонах. Откройте эту страницу на компьютере, чтобы скачать его.",
+  "Send this page to my computer": "Отправить эту страницу на компьютер",
   "Bubbles": "Пузыри",
   "Glass bubbles floating over the page. Turn them off if they get in the way or your computer runs slowly.": "Стеклянные пузыри, плавающие над страницей. Выключите их, если они мешают или компьютер работает медленно.",
   " or ": " или ",
