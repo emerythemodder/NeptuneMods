@@ -211,8 +211,7 @@
     border-color: var(--bubble-edge);
     background: var(--gloss), var(--bubble);
     box-shadow: inset 0 0 0 1px var(--bubble-ring), inset 0 -5px 9px -4px var(--bubble-glow), 0 1px 3px rgba(0, 20, 50, 0.28);
-    -webkit-backdrop-filter: blur(8px) saturate(1.5);
-    backdrop-filter: blur(8px) saturate(1.5);
+    /* no backdrop blur on small, repeated controls: each one costs a GPU layer and phones run out */
     text-shadow: none;
     transition: background-color 0.15s, border-color 0.15s, box-shadow 0.2s, transform 0.08s;
   }
@@ -336,8 +335,6 @@
     color: var(--text);
     border-color: var(--card-edge);
     background: var(--gloss-soft), var(--surface);
-    -webkit-backdrop-filter: blur(10px) saturate(1.4);
-    backdrop-filter: blur(10px) saturate(1.4);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   }
 
@@ -382,8 +379,6 @@
     color: var(--text);
     /* darker glass than surface-2, so pills stay readable straight on the bright photo */
     background: var(--gloss-soft), var(--surface);
-    -webkit-backdrop-filter: blur(10px) saturate(1.4);
-    backdrop-filter: blur(10px) saturate(1.4);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
     text-shadow: none;
     transition: background-color 0.15s, border-color 0.15s, box-shadow 0.2s, color 0.15s;
@@ -591,6 +586,25 @@
     .switch::after { width: 20px; height: 20px; }
     .switch[aria-checked="true"]::after { transform: translateX(20px); }
   }
+}
+
+/* Phones and tablets: every backdrop blur is a separate GPU layer, and with a long list of cards phones
+   run out of graphics memory and leave parts of the page blank. Cards there are a little more solid
+   instead of blurred (the header keeps its glass), and the background uses the smaller photo. */
+@media (max-width: 767px), (pointer: coarse) {
+  :root,
+  :root[data-theme="dark"] { --surface: rgba(8, 22, 44, 0.74); }
+  :root[data-theme="light"] { --surface: rgba(255, 255, 255, 0.84); }
+  .panel,
+  .tabs,
+  .notice,
+  .dropzone,
+  .filters-pane,
+  .bg-surface {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body::before { background-image: url("./aero-ocean-2560.webp"); }
 }
 
 /* Below the desktop layout the Browse filters open over the photo, so they get a glass card to sit on. */
